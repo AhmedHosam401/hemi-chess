@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const mock = require('./mock-rtdb.js');
+(async () => { const db = await mock.create(9140, {}); const br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+ await ctx.addInitScript(() => { window.__HC_DB = 'http://localhost:9140'; localStorage.setItem('hc_acct', JSON.stringify({ key: 'tester', name: 'Tester' })); });
+ const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+ await pg.goto('http://localhost:8765/index.html'); await pg.click('#bnav [data-tab=modes]'); await pg.click('.mcard[data-act=duo]');
+ await pg.waitForSelector('.vcard'); console.log('cards', await pg.$$eval('.vcard', e => e.map(x => x.getAttribute('data-d') + ':' + x.querySelector('b').innerText).join(' | ')));
+ await pg.screenshot({ path: '/home/claude/work/shots/duo-choice-390.png', fullPage: true });
+ await pg.click('.vcard[data-d=hb]'); await pg.waitForSelector('.seg.ccbd'); console.log('hb page title', await pg.locator('.dtitle b').innerText());
+ await pg.click('[data-d=back]'); await pg.waitForSelector('.vcard'); console.log('back -> choice', await pg.$$eval('.vcard', e => e.length));
+ console.log('errs', errs); await br.close(); db.close(); })();

@@ -59,7 +59,7 @@ const NOISE = /ERR_TUNNEL|ERR_NAME|ERR_INTERNET|ERR_CONNECTION|Failed to load re
   await pg.click('#bnav [data-tab=modes]'); await pg.click('[data-act=mview][data-k=board]');
   const games = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board') + ':' + [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
   console.log(games.join(' | '));
-  ok(games[0] === 'f:duo+alli+cc' && games[1] === 'h:duo+cc', 'Cards is listed on 8x8 and 4x8: ' + games.slice(0, 2).join(' | '));
+  ok(games[0] === 'f:duo+alli+hb+cc' && games[1] === 'h:duo+hb+cc', 'Cards is listed on 8x8 and 4x8: ' + games.slice(0, 2).join(' | '));
   await pg.click('.bcard[data-board=h] .bgame[data-g=cc]'); await pg.waitForSelector('.seg.ccbd');
   ok(await pg.locator('.seg.ccbd button.on').getAttribute('data-b') === 'ch', 'opening Cards from the 4x8 card selects the 4x8 board');
   ok((await pg.locator('.dtile').innerText()).indexOf('4×8') >= 0, 'rating tile names the 4x8 board');

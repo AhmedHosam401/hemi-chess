@@ -23,9 +23,9 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const ids = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board')));
   ok(ids.join() === 'f,h,x,c4,p4', 'boards in order: ' + ids.join());
   const games = await pg.$$eval('.bcard', e => e.map(x => [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
-  ok(games.join('|') === 'duo+alli+cc|duo+cc|quad|quad|quad', 'games per board: ' + games.join('|'));
+  ok(games.join('|') === 'duo+alli+hb+cc|duo+hb+cc|quad|quad|quad', 'games per board: ' + games.join('|'));
   ok(await pg.locator('.bcard[data-board=f] .vmini').count() === 1 && await pg.locator('.bcard[data-board=h] .vmini').count() === 1 && await pg.locator('.bcard[data-board=p4] .qmini').count() === 1, 'every card draws its board');
-  ok((await pg.locator('.bcard').first().innerText()).indexOf('3 ألعاب') >= 0, 'count pill says 3 games on 8x8');
+  ok((await pg.locator('.bcard').first().innerText()).indexOf('4 ألعاب') >= 0, 'count pill says 4 games on 8x8');
   const wide = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   ok(!wide, 'no sideways scroll at phone width');
   // 3. refresh keeps the view
