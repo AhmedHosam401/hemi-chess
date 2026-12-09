@@ -23,9 +23,10 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const ids = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board')));
   ok(ids.join() === 'f,h,x,c4,p4', 'boards in order: ' + ids.join());
   const games = await pg.$$eval('.bcard', e => e.map(x => [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
-  ok(games.join('|') === 'duo+alli+hb+cc|duo+hb+cc|quad|quad|quad', 'games per board: ' + games.join('|'));
+  ok(games.join('|') === 'duo+alli+hb+cc|duo+hb+cc|alli+quad|alli+quad|alli+quad', 'games per board: ' + games.join('|'));
   ok(await pg.locator('.bcard[data-board=f] .vmini').count() === 1 && await pg.locator('.bcard[data-board=h] .vmini').count() === 1 && await pg.locator('.bcard[data-board=p4] .qmini').count() === 1, 'every card draws its board');
   ok((await pg.locator('.bcard').first().innerText()).indexOf('4 ألعاب') >= 0, 'count pill says 4 games on 8x8');
+  for (const b of ['x', 'c4', 'p4']) ok((await pg.locator('.bcard[data-board=' + b + ']').innerText()).indexOf('2 ألعاب') >= 0, 'count pill says 2 games on ' + b);
   const wide = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   ok(!wide, 'no sideways scroll at phone width');
   // 3. refresh keeps the view
@@ -34,7 +35,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   // 4. every game opens directly, back returns to the Modes tab (still by board)
   const cases = [
     ['f', 'duo', 'f', 'شطرنج 8×8'], ['f', 'alli', 't', 'شطرنج التحالف'], ['f', 'cc', 'f', 'شطرنج الكروت'],
-    ['h', 'duo', 'h', 'شطرنج 4×8'], ['x', 'quad', 'x', 'الرقعة الأساسية'], ['c4', 'quad', 'c4', 'الملتقى'], ['p4', 'quad', 'p4', 'المروحة']
+    ['h', 'duo', 'h', 'شطرنج 4×8'], ['x', 'alli', 'tx', 'شطرنج التحالف'], ['c4', 'alli', 'tc4', 'الملتقى'], ['p4', 'alli', 'tp4', 'المروحة'], ['x', 'quad', 'x', 'الرقعة الأساسية'], ['c4', 'quad', 'c4', 'الملتقى'], ['p4', 'quad', 'p4', 'المروحة']
   ];
   for (const [bd, g, b, word] of cases) {
     await pg.click('.bcard[data-board=' + bd + '] .bgame[data-g=' + g + ']');
