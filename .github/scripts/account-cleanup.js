@@ -60,6 +60,22 @@ async function list() {
     console.log('places  :', hits.length, hits.map(h => h.replace('halfchess/', '')).join(', '));
   }
 }
+/* keys that sit in a per-player node but have no account record: prints node, key, the name stored in the row and its games */
+async function orphans() {
+  const users = Object.keys(await shallow('halfchess/users') || {}), known = new Set(users), top = await shallow('halfchess'), found = {};
+  const note = (path, k, row) => { (found[k] = found[k] || []).push(path.replace('halfchess/', '') + (row && typeof row === 'object' && row.n ? ' n=' + JSON.stringify(row.n) + ' r=' + row.r + ' g=' + row.g : typeof row === 'string' ? ' (text ' + row.length + ')' : '')); };
+  for (const n of Object.keys(top || {})) {
+    if (SKIP.has(n) || n === 'users') continue;
+    const l1 = await shallow('halfchess/' + n); if (!isObj(l1)) continue;
+    for (const c of Object.keys(l1)) {
+      const l2 = await shallow('halfchess/' + n + '/' + c);
+      if (isObj(l2) && /^(rank|rankf|quadrank)$/.test(n)) { for (const k of Object.keys(l2)) if (!known.has(k)) note('halfchess/' + n + '/' + c + '/' + k, k, await get('halfchess/' + n + '/' + c + '/' + k)); }
+      else if (!known.has(c) && !/^(rank|rankf|quadrank)$/.test(n)) note('halfchess/' + n + '/' + c, c, isObj(l2) ? await get('halfchess/' + n + '/' + c) : l2);
+    }
+  }
+  const ks = Object.keys(found); console.log('keys without an account:', ks.length);
+  for (const k of ks) { console.log('---'); console.log('key:', JSON.stringify(k), k === show(k) ? '' : '(' + show(k) + ')'); found[k].forEach(x => console.log('  ', x.slice(0, 160))); }
+}
 async function del() {
   let k = process.env.KEY || '';
   if (k.startsWith('"')) k = JSON.parse(k);
@@ -82,5 +98,5 @@ async function del() {
 }
 (async () => {
   await auth();
-  if (process.env.MODE === 'delete') await del(); else await list();
+  if (process.env.MODE === 'delete') await del(); else if (process.env.MODE === 'orphans') await orphans(); else await list();
 })().catch(e => { console.error('ERROR', e.message); process.exit(1); });

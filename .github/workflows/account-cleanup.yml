@@ -2,6 +2,7 @@ name: Account cleanup (temporary)
 
 # Temporary maintenance tool, started by hand (Actions tab > Run workflow). It is removed again once the cleanup is done.
 #   action = list   : prints the registered accounts (name, key, picture yes/no, games). Never prints passwords or hashes.
+#   action = orphans: prints names that sit in rankings / friends / archive but have no account record.
 #   action = delete : removes ONE account (the given key) from every place in the database. Refuses when the name does not match
 #                     "expect_name" or when the account has games, unless "force" is yes.
 # Uses the same FIREBASE_SERVICE_ACCOUNT secret as the rules workflow.
@@ -10,11 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: list or delete
+        description: list, orphans or delete
         required: true
         default: list
         type: choice
-        options: [list, delete]
+        options: [list, orphans, delete]
       key:
         description: Account key to delete (as printed by list; a quoted JSON string is accepted)
         required: false
