@@ -53,13 +53,13 @@ const NOISE = /ERR_TUNNEL|ERR_NAME|ERR_INTERNET|ERR_CONNECTION|Failed to load re
   }
   ok(out.ch.files === 4 && out.ch.nsq === 32 && out.c.files === 8, 'boards: 4x8 = 32 squares, 8x8 files = 8');
   // piece cards never offer a queen on the half board at the start
-  const q = await pg.evaluate(() => { const X = window.__hc.ccx; X.use('ch'); const G = X.G(); let queen = 0; for (let g = 0; g < 200; g++) { const S = G.newGame(5000 + g, 0), D = { S }; for (let i = 0; i < 6 && !S.result; i++) { const t = window.__hc.ccBotAny(D); if (t == null) break; G.apply(S, t); if (S.card && S.card.cat === 'piece' && S.only === 5) queen++; } } X.use('c'); return queen; });
+  const q = await pg.evaluate(() => { const X = window.__hc.ccx; X.use('ch'); const G = X.G(); let queen = 0; for (let g = 0; g < 200; g++) { const S = G.newGame(5000 + g, 0), D = { S }; for (let i = 0; i < 6 && !S.result; i++) { const t = window.__hc.ccBotAny(D); if (t == null) break; G.apply(S, t); if (S.card && S.card.cat === 'piece' && S.only === 5 && !Array.from(S.pos.board).some(v => Math.abs(v) === 5)) queen++;          /* a queen card is fine once a queen exists (a recruited pawn can promote) */ } } X.use('c'); return queen; });
   ok(q === 0, 'no queen piece-card on the half board (' + q + ')');
   // ---- 2. the by-board view + the Cards board picker
   await pg.click('#bnav [data-tab=modes]'); await pg.click('[data-act=mview][data-k=board]');
   const games = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board') + ':' + [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
   console.log(games.join(' | '));
-  ok(games[0] === 'f:duo+alli+hb+cc' && games[1] === 'h:duo+hb+cc', 'Cards is listed on 8x8 and 4x8: ' + games.slice(0, 2).join(' | '));
+  ok(games[0] === 'f:duo+alli+hb+cc+cc4' && games[1] === 'h:duo+hb+cc+cc4', 'Cards is listed on 8x8 and 4x8: ' + games.slice(0, 2).join(' | '));
   await pg.click('.bcard[data-board=h] .bgame[data-g=cc]'); await pg.waitForSelector('.seg.ccbd');
   ok(await pg.locator('.seg.ccbd button.on').getAttribute('data-b') === 'ch', 'opening Cards from the 4x8 card selects the 4x8 board');
   ok((await pg.locator('.dtile').innerText()).indexOf('4×8') >= 0, 'rating tile names the 4x8 board');
