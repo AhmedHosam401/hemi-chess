@@ -80,11 +80,15 @@ async function del() {
   let k = process.env.KEY || '';
   if (k.startsWith('"')) k = JSON.parse(k);
   if (!k) throw new Error('no key given');
-  const name = await get('halfchess/users/' + k + '/name');
-  if (name == null) throw new Error('no account with this key');
+  let name = await get('halfchess/users/' + k + '/name'), hits = await scan(k);
+  if (name == null) {                                           /* no account record: leftover rows only; the name comes from a ranking row */
+    for (const h of hits) { const row = await get(h); if (row && typeof row === 'object' && row.n) { name = row.n; break; } }
+    if (name == null) throw new Error('nothing found for this key');
+    console.log('note: there is no account record for this key, only leftover rows');
+  }
   const expect = process.env.EXPECT || '';
-  if (!expect || name !== expect) throw new Error('the account name is ' + JSON.stringify(name) + ' but expect_name is ' + JSON.stringify(expect));
-  const hits = await scan(k), g = await games(hits), st = await get('halfchess/users/' + k + '/stats'), played = (st ? (st.w || 0) + (st.l || 0) + (st.d || 0) : 0);
+  if (!expect || name !== expect) throw new Error('the name is ' + JSON.stringify(name) + ' but expect_name is ' + JSON.stringify(expect));
+  const g = await games(hits), st = await get('halfchess/users/' + k + '/stats'), played = (st ? (st.w || 0) + (st.l || 0) + (st.d || 0) : 0);
   console.log('target  :', JSON.stringify(k), JSON.stringify(name), '| rated games', g, '| stats games', played);
   console.log('places  :\n  ' + hits.join('\n  '));
   if ((g > 0 || played > 0) && process.env.FORCE !== 'yes') throw new Error('this account has games; run again with force = yes if you really want it deleted');
