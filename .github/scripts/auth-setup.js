@@ -167,6 +167,8 @@ async function purge() {
   for (const k of withOld) {
     const uid = byMail[emailFor(k)];
     if (!uid || owners[k] !== uid) { console.log('  NOT removed (not safely in sign-in yet):', JSON.stringify(k)); continue; }
+    /* kept in a private place (the rules give clients no access to it) so nothing is lost */
+    await dbCall('PUT', 'halfchess/_legacy/' + k, { hash: users[k].hash || null, salt: users[k].salt || null, iter: users[k].iter || null });
     await dbCall('PATCH', 'halfchess/users/' + k, { hash: null, salt: null, iter: null });
     done++; console.log('  cleaned', JSON.stringify(k));
   }
