@@ -8,6 +8,7 @@ on:
     paths:
       - database.rules.json
       - tests/rules/**
+      - firebase.rules-test.json
       - .github/workflows/rules-test.yml
   workflow_dispatch:
   workflow_call:
@@ -29,4 +30,4 @@ jobs:
         run: |
           export PATH="$RUNNER_TEMP/rt/node_modules/.bin:$PATH"
           export NODE_PATH="$RUNNER_TEMP/rt/node_modules"
-          firebase emulators:exec --only database --project demo-hemichess --config tests/rules/firebase.json "node tests/rules/rules.test.js"
+          firebase emulators:exec --only database --project demo-hemichess --config firebase.rules-test.json "node tests/rules/rules.test.js"
