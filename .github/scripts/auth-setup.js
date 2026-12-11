@@ -76,8 +76,11 @@ async function probe() {
 }
 
 async function enable() {
-  const p = await probe();
-  if (!p.cfg.ok) { console.log('RESULT: sign-in is not initialised or this key may not change it. Needs the console step (Authentication > Get started).'); return process.exitCode = 2; }
+  const wk = await findKey(true);
+  console.log('public web key   :', wk ? 'found' : 'NOT found');
+  const p = { cfg: await getConfig() };
+  console.log('auth config      :', p.cfg.ok ? 'found' : brief(p.cfg));
+  if (!p.cfg.ok) { console.log('RESULT: sign-in is not initialised yet. Needs the console step (Authentication > Get started > Email/Password > Enable).'); return process.exitCode = 2; }
   const em = p.cfg.j.signIn && p.cfg.j.signIn.email;
   if (!(em && em.enabled)) {
     const r = await http('PATCH', IT + '/admin/v2/projects/' + PID + '/config?updateMask=signIn.email.enabled,signIn.email.passwordRequired', { signIn: { email: { enabled: true, passwordRequired: true } } });
