@@ -174,11 +174,46 @@ async function purge() {
   console.log('RESULT: cleaned', done, '| still holding old password data:', left);
 }
 
+/* end-to-end check against the live service: a throw-away account signs up, claims its name, writes its own data, is refused on someone else's; everything is removed again */
+async function e2e() {
+  const p = await probe(); if (!p.key) return process.exitCode = 2;
+  const key = p.key, name = 'zzprobe' + crypto.randomBytes(3).toString('hex'), pw = 'Probe-' + crypto.randomBytes(5).toString('hex');
+  let uid = null, bad = 0;
+  const chk = (label, cond) => { if (!cond) bad++; console.log(cond ? 'ok  ' : 'FAIL', label); };
+  const dbU = async (method, path, body, t) => { const r = await fetch(DB + '/' + dbEnc(path) + '.json' + (t ? '?auth=' + encodeURIComponent(t) : ''), { method, headers: { 'Content-Type': 'application/json' }, body: body == null ? undefined : JSON.stringify(body) }); return r.status; };
+  try {
+    const su = await http('POST', IT + '/v1/accounts:signUp?key=' + key, { email: emailFor(name), password: pw, returnSecureToken: true }, false);
+    chk('sign up with the fixed address', su.ok); if (!su.ok) return;
+    uid = su.j.localId; const t = su.j.idToken;
+    chk('anonymous cannot claim a name', (await dbU('PATCH', 'halfchess', { ['users/' + name]: { name, created: 1, uid }, ['owners/' + name]: uid, ['uids/' + uid]: name })) >= 400);
+    chk('signed-in user claims a free name (account + owner + binding together)', (await dbU('PATCH', 'halfchess', { ['users/' + name]: { name, created: Date.now(), uid, stats: { w: 0, l: 0, d: 0 } }, ['owners/' + name]: uid, ['uids/' + uid]: name }, t)) === 200);
+    chk('the same name cannot be claimed by someone else (an existing real name)', (await dbU('PATCH', 'halfchess', { ['users/atmaca']: { name: 'x', created: 1, uid }, ['owners/atmaca']: uid }, t)) >= 400);
+    chk('own presence can be written', (await dbU('PUT', 'halfchess/presence/' + name, { t: Date.now() }, t)) === 200);
+    chk('anonymous cannot write presence', (await dbU('PUT', 'halfchess/presence/' + name, { t: 1 })) >= 400);
+    chk("someone else's presence is refused", (await dbU('PUT', 'halfchess/presence/ahmed_hosam', { t: 1 }, t)) >= 400);
+    chk("someone else's friends list is refused", (await dbU('PUT', 'halfchess/friends/ahmed_hosam/' + name, { n: 'x', ts: 1 }, t)) >= 400);
+    chk("someone else's stats are refused", (await dbU('PUT', 'halfchess/users/ahmed_hosam/stats/w', 99999, t)) >= 400);
+    chk("someone else's picture is refused", (await dbU('PUT', 'halfchess/avatars/ahmed_hosam/zz', 'x', t)) >= 400);
+    chk('the name-to-owner map is not readable', (await dbU('GET', 'halfchess/owners/' + name, null, t)) >= 400);
+    chk('own binding is readable', (await dbU('GET', 'halfchess/uids/' + uid, null, t)) === 200);
+    const si = await http('POST', IT + '/v1/accounts:signInWithPassword?key=' + key, { email: emailFor(name), password: pw, returnSecureToken: true }, false);
+    chk('sign in again with the same password', si.ok);
+    const bp = await http('POST', IT + '/v1/accounts:signInWithPassword?key=' + key, { email: emailFor(name), password: pw + 'x', returnSecureToken: true }, false);
+    chk('a wrong password is refused', !bp.ok);
+  } finally {
+    for (const pth of ['users/' + name, 'owners/' + name, 'presence/' + name, 'friends/' + name]) await dbCall('DELETE', 'halfchess/' + pth).catch(() => { });
+    if (uid) { await dbCall('DELETE', 'halfchess/uids/' + uid).catch(() => { }); const d = await del(uid); console.log('test account removed:', d.ok); }
+  }
+  console.log(bad ? 'RESULT: FAILED ' + bad : 'RESULT: ALL OK');
+  if (bad) process.exitCode = 2;
+}
+
 (async () => {
   await auth();
   if (MODE === 'probe') await probe();
   else if (MODE === 'enable') await enable();
   else if (MODE === 'migrate') await migrate();
   else if (MODE === 'purge') await purge();
+  else if (MODE === 'e2e') await e2e();
   else throw new Error('unknown mode ' + MODE);
 })().catch(e => { console.error('ERROR:', e.message); process.exit(1); });

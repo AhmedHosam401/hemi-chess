@@ -13,11 +13,11 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: probe, enable, migrate or purge
+        description: probe, enable, migrate, purge or e2e
         required: true
         default: probe
         type: choice
-        options: [probe, enable, migrate, purge]
+        options: [probe, enable, migrate, purge, e2e]
 
 permissions:
   contents: read
