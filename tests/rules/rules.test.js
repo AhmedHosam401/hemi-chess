@@ -34,6 +34,7 @@ async function expect(label, p, shouldPass) {
   const A = env.authenticatedContext('UA').database(), B = env.authenticatedContext('UB').database(), C = env.authenticatedContext('UC').database(), D = env.authenticatedContext('UD').database();
   const G = env.unauthenticatedContext().database();
   const img = 'data:image/png;base64,iVBORw0KGgo=';
+  const T = { '.sv': 'timestamp' };
 
   /* reading */
   await expect('anyone can read an account record (name, stats)', G.ref(H + 'users/alice/name').get(), true);
@@ -66,7 +67,7 @@ async function expect(label, p, shouldPass) {
   await expect('I can add a friend to my own list', A.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), true);
   await expect('another account cannot add friends to my list', B.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), false);
   await expect('guest cannot add friends', G.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), false);
-  await expect('I can send an invite as myself', A.ref(H + 'invites/bob/alice').set({ code: 'ABCD3', name: 'Alice', ts: 2 }), true);
+  await expect('I can send an invite as myself', A.ref(H + 'invites/bob/alice').set({ code: 'ABCD3', name: 'Alice', ts: T }), true);
   await expect('I cannot send an invite as someone else', B.ref(H + 'invites/carol/alice').set({ code: 'ABCD3', name: 'Alice', ts: 2 }), false);
   await expect('a third account cannot invite as me', C.ref(H + 'invites/bob/alice').set({ code: 'ABCD9', name: 'Alice', ts: 3 }), false);
   await expect('the receiver can dismiss an invite', B.ref(H + 'invites/bob/alice').remove(), true);
@@ -93,6 +94,36 @@ async function expect(label, p, shouldPass) {
   await expect('a binding cannot be written without its name claim', D.ref(H + 'uids/UD').set('zed'), false);
   await expect('a sign-in cannot write another sign-in\'s binding', D.ref(H + 'uids/UC').set('mallory'), false);
   await expect('a guest cannot claim a name', signup(G, 'erin', 'UE'), false);
+
+
+  /* seats in rooms belong to their account */
+  const seatOf = id => ({ id, name: 'X' });
+  await expect('I can take a seat in a 2-player room as myself', A.ref(H + 'rooms/SEAT2/w').set(seatOf('u:alice')), true);
+  await expect('I cannot take a seat as another account', A.ref(H + 'rooms/SEAT3/b').set(seatOf('u:bob')), false);
+  await expect('a guest cannot take an account seat', G.ref(H + 'rooms/SEAT4/w').set(seatOf('u:alice')), false);
+  await expect('a guest can take a guest seat', G.ref(H + 'rooms/SEAT5/w').set(seatOf('g8f3k')), true);
+  await expect('a computer seat can be set by anyone', A.ref(H + 'rooms/SEAT6/b').set(seatOf('bot:3')), true);
+  const dseat = (db, n, i, id) => db.ref(H + n + '/SEAT7/p/' + i).set({ id, name: 'X', k: 'hum', r: 1200 });
+  await expect('team rooms: I can sit as myself', dseat(A, 'duo', 0, 'u:alice'), true);
+  await expect('team rooms: I cannot sit as another account', dseat(A, 'duo', 1, 'u:bob'), false);
+  await expect('4-player cards: I cannot sit as another account', dseat(B, 'cc', 1, 'u:alice'), false);
+  await expect('quad rooms: I cannot sit as another account', dseat(B, 'quad', 1, 'u:alice'), false);
+  await expect('quad rooms: a guest can sit', dseat(G, 'quad', 2, 'g777'), true);
+
+  /* a 1v1 rating needs a real, different opponent */
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.database();
+    await db.ref(H + 'rooms/GUEST9').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'A' }, b: { id: 'g555', name: 'G' }, res: { r: '1-0', why: 'mate' } });
+    await db.ref(H + 'rooms/SELF9').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:bob', name: 'A' }, b: { id: 'u:bob', name: 'B' }, res: { r: '1-0', why: 'mate' } });
+    await db.ref(H + 'rank/bullet/bob').set({ n: 'Bob', r: 1200, g: 0 });
+  });
+  await expect('a game against a guest does not move my rating', B.ref(H + 'rank/blitz/bob').set({ n: 'Bob', r: 1216, g: 1, lg: 'GUEST9' }), false);
+  await expect('a game where both seats are the same account does not move my rating', B.ref(H + 'rank/bullet/bob').set({ n: 'Bob', r: 1216, g: 1, lg: 'SELF9' }), false);
+
+  /* invites: no flooding */
+  await expect('first invite goes through', A.ref(H + 'invites/carol/alice').set({ code: 'RATE2', name: 'Alice', ts: T }), true);
+  await expect('a second invite to the same player right away is refused', A.ref(H + 'invites/carol/alice').set({ code: 'RATE3', name: 'Alice', ts: T }), false);
+  await expect('an invite with a made-up time is refused', A.ref(H + 'invites/dave/alice').set({ code: 'RATE4', name: 'Alice', ts: 5 }), false);
 
   /* guests still play */
   await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
