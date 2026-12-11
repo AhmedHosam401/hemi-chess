@@ -160,7 +160,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   ok(await E.evaluate(() => /ودّية|friendly/.test(document.querySelector('#duoRoom').innerText)), 'lobby warns the game is friendly (no rating)');
   await E.screenshot({ path: '/home/claude/work/shots/cc4-lobby-bots.png' });
   await E.click('[data-cc=botlvl][data-seat="2"]'); await E.waitForSelector('#sgBotL'); await E.click('#sgBotL button >> nth=4'); await E.click('[data-v=go]');
-  await E.waitForFunction(() => window.__hc.cc().room.p[2].id === 'bot:5', null, { timeout: 8000 });
+  await E.waitForFunction(() => (window.__hc.cc().room.p[2] || {}).id === 'bot:5', null, { timeout: 8000 });
   ok(true, 'host changed the level of the computer in seat 2 to level 5');
   await E.click('[data-cc=start]');
   await E.waitForFunction(() => { const d = window.__hc.cc(); return d && d.started && d.bd === 'ch'; }, null, { timeout: 20000 });
