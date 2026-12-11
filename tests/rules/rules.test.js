@@ -1,0 +1,103 @@
+/* Database rules test: runs the real database.rules.json in the Firebase emulator (see .github/workflows/rules-test.yml).
+   Checks who may write what: an account only changes its own space, names are claimed once, guests can still play. */
+const fs = require('fs');
+const path = require('path');
+const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
+const RULES = fs.readFileSync(path.join(__dirname, '..', '..', 'database.rules.json'), 'utf8');
+let bad = 0;
+async function expect(label, p, shouldPass) {
+  try { await (shouldPass ? assertSucceeds(p) : assertFails(p)); console.log('ok  ', label); }
+  catch (e) { bad++; console.log('FAIL', label, '-', String(e && e.message || e).slice(0, 160)); }
+}
+(async () => {
+  const [host, port] = (process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000').split(':');
+  const env = await initializeTestEnvironment({ projectId: 'demo-hemichess', database: { rules: RULES, host, port: +port } });
+  const H = 'halfchess/';
+  const seed = async () => {
+    await env.clearDatabase();
+    await env.withSecurityRulesDisabled(async ctx => {
+      const db = ctx.database();
+      await db.ref(H + 'owners').set({ alice: 'UA', bob: 'UB' });
+      await db.ref(H + 'uids').set({ UA: 'alice', UB: 'bob' });
+      await db.ref(H + 'users').set({
+        alice: { name: 'Alice', created: 1, uid: 'UA', stats: { w: 2, l: 1, d: 0 } },
+        bob: { name: 'Bob', created: 1, uid: 'UB', stats: { w: 0, l: 0, d: 0 } },
+        legacy: { name: 'Legacy', created: 1, salt: 'aa', iter: 100000, hash: 'bb', stats: { w: 0, l: 0, d: 0 } }
+      });
+      await db.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1200, g: 0 });
+      await db.ref(H + 'rank/blitz/bob').set({ n: 'Bob', r: 1200, g: 0 });
+      await db.ref(H + 'rooms/ABCD2').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
+      await db.ref(H + 'invites/bob/alice').set({ code: 'ABCD2', name: 'Alice', ts: 1 });
+    });
+  };
+  await seed();
+  const A = env.authenticatedContext('UA').database(), B = env.authenticatedContext('UB').database(), C = env.authenticatedContext('UC').database(), D = env.authenticatedContext('UD').database();
+  const G = env.unauthenticatedContext().database();
+  const img = 'data:image/png;base64,iVBORw0KGgo=';
+
+  /* reading */
+  await expect('anyone can read an account record (name, stats)', G.ref(H + 'users/alice/name').get(), true);
+  await expect('nobody but the owner can read the name-to-owner map', B.ref(H + 'owners/alice').get(), false);
+  await expect('a user cannot read another user\'s binding', B.ref(H + 'uids/UA').get(), false);
+  await expect('a user can read their own binding', A.ref(H + 'uids/UA').get(), true);
+
+  /* picture */
+  await expect('guest cannot set a picture', G.ref(H + 'avatars/alice').set(img), false);
+  await expect('another account cannot set my picture', B.ref(H + 'avatars/alice').set(img), false);
+  await expect('another account cannot delete my picture', B.ref(H + 'avatars/alice').remove(), false);
+  await expect('I can set my own picture', A.ref(H + 'avatars/alice').set(img), true);
+
+  /* stats */
+  await expect('guest cannot change stats', G.ref(H + 'users/alice/stats/w').set(3), false);
+  await expect('another account cannot change my stats', B.ref(H + 'users/alice/stats/w').set(3), false);
+  await expect('I can add one win to my stats', A.ref(H + 'users/alice/stats/w').set(3), true);
+  await expect('I cannot add two wins at once', A.ref(H + 'users/alice/stats/w').set(6), false);
+
+  /* rating */
+  await expect('another account cannot change my rating', B.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1216, g: 1, lg: 'ABCD2' }), false);
+  await expect('guest cannot change a rating', G.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1216, g: 1, lg: 'ABCD2' }), false);
+  await expect('I can write my rating after a real finished game', A.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1216, g: 1, lg: 'ABCD2' }), true);
+  await expect('the same game cannot be counted twice', A.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1230, g: 2, lg: 'ABCD2' }), false);
+  await expect('a jump of 100 points is refused', B.ref(H + 'rank/blitz/bob').set({ n: 'Bob', r: 1100, g: 1, lg: 'ABCD2' }), false);
+  await expect('my own row cannot jump by more than the cap', (async () => { await env.withSecurityRulesDisabled(c => c.database().ref(H + 'rooms/WXYZ3').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'A' }, b: { id: 'u:bob', name: 'B' }, res: { r: '1-0', why: 'mate' } })); return A.ref(H + 'rank/blitz/alice').set({ n: 'Alice', r: 1300, g: 2, lg: 'WXYZ3' }); })(), false);
+  await expect('a rating needs a finished game that has me in it', B.ref(H + 'rank/blitz/bob').set({ n: 'Bob', r: 1184, g: 1, lg: 'NOPE2' }), false);
+
+  /* friends, invites, presence, puzzles */
+  await expect('I can add a friend to my own list', A.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), true);
+  await expect('another account cannot add friends to my list', B.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), false);
+  await expect('guest cannot add friends', G.ref(H + 'friends/alice/bob').set({ n: 'Bob', ts: 1 }), false);
+  await expect('I can send an invite as myself', A.ref(H + 'invites/bob/alice').set({ code: 'ABCD3', name: 'Alice', ts: 2 }), true);
+  await expect('I cannot send an invite as someone else', B.ref(H + 'invites/carol/alice').set({ code: 'ABCD3', name: 'Alice', ts: 2 }), false);
+  await expect('a third account cannot invite as me', C.ref(H + 'invites/bob/alice').set({ code: 'ABCD9', name: 'Alice', ts: 3 }), false);
+  await expect('the receiver can dismiss an invite', B.ref(H + 'invites/bob/alice').remove(), true);
+  await expect('another account cannot dismiss my invites', C.ref(H + 'invites/alice/bob').remove(), false);
+  await expect('I can show that I am online', A.ref(H + 'presence/alice').set({ t: Date.now() }), true);
+  await expect('another account cannot fake my presence', B.ref(H + 'presence/alice').set({ t: Date.now() }), false);
+  await expect('guest cannot fake presence', G.ref(H + 'presence/alice').set({ t: Date.now() }), false);
+  await expect('I can save my puzzle progress', A.ref(H + 'puz/alice').set('0101'), true);
+  await expect('another account cannot change my puzzle progress', B.ref(H + 'puz/alice').set('1111'), false);
+
+  /* saved games */
+  await expect('another account cannot save a game into my history', B.ref(H + 'archive/alice/ABCD2').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1 }), false);
+  await expect('I can save my own finished online game', A.ref(H + 'archive/alice/ABCD2').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1 }), true);
+
+  /* claiming a name */
+  const signup = (db, key, uid) => db.ref('halfchess').update({ ['users/' + key]: { name: key, created: 1, uid, stats: { w: 0, l: 0, d: 0 } }, ['owners/' + key]: uid, ['uids/' + uid]: key });
+  await expect('a new sign-in can create an account with a free name', signup(C, 'carol', 'UC'), true);
+  await expect('a name that is taken cannot be claimed again', signup(D, 'carol', 'UD'), false);
+  await expect('an existing name cannot be taken over', signup(D, 'alice', 'UD'), false);
+  await expect('a legacy name that is not yet claimed cannot be created over', signup(D, 'legacy', 'UD'), false);
+  await expect('an account cannot be created with someone else\'s sign-in id', signup(D, 'dave', 'UC'), false);
+  await expect('one sign-in cannot claim a second name', signup(C, 'carol2', 'UC'), false);
+  await expect('a name cannot be claimed without its account record', D.ref(H + 'owners/zed').set('UD'), false);
+  await expect('a binding cannot be written without its name claim', D.ref(H + 'uids/UD').set('zed'), false);
+  await expect('a sign-in cannot write another sign-in\'s binding', D.ref(H + 'uids/UC').set('mallory'), false);
+  await expect('a guest cannot claim a name', signup(G, 'erin', 'UE'), false);
+
+  /* guests still play */
+  await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
+  await expect('a guest can join the matching queue', G.ref(H + 'queue/Q1').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, c: 1 }), true);
+
+  await env.cleanup();
+  console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('ERR', e); process.exit(2); });

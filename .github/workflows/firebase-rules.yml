@@ -12,6 +12,7 @@ on:
       - firebase.json
       - .firebaserc
       - .github/workflows/firebase-rules.yml
+      - tests/rules/**
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/rules-test.yml
+
   rules:
+    needs: test
     runs-on: ubuntu-latest
     env:
       SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

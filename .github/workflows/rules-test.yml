@@ -1,0 +1,32 @@
+name: Test database rules
+
+# Runs the real database.rules.json in the Firebase emulator and checks who may write what (tests/rules/rules.test.js).
+# Runs on every push that touches the rules or the test, and is also used by the publish workflow: rules that fail the test are not published.
+
+on:
+  push:
+    paths:
+      - database.rules.json
+      - tests/rules/**
+      - .github/workflows/rules-test.yml
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install the test tools
+        run: npm install --no-save --prefix "$RUNNER_TEMP/rt" firebase-tools@latest @firebase/rules-unit-testing@3 firebase@10
+
+      - name: Run the rules test in the emulator
+        run: |
+          export PATH="$RUNNER_TEMP/rt/node_modules/.bin:$PATH"
+          export NODE_PATH="$RUNNER_TEMP/rt/node_modules"
+          firebase emulators:exec --only database --project demo-hemichess --config tests/rules/firebase.json "node tests/rules/rules.test.js"
