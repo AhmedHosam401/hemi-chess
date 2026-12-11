@@ -22,10 +22,10 @@
             }
           },
           "w": {
-            ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().substring(2, newData.child('id').val().length)).val() == auth.uid))"
+            ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))"
           },
           "b": {
-            ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().substring(2, newData.child('id').val().length)).val() == auth.uid))"
+            ".validate": "newData.hasChildren(['id','name']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))"
           },
           "res": {
             ".validate": "!data.exists() && newData.child('r').isString() && (newData.child('r').val() == '1-0' || newData.child('r').val() == '0-1' || newData.child('r').val() == '1/2-1/2') && newData.child('why').isString() && newData.child('why').val().length <= 12"
@@ -420,7 +420,7 @@
           },
           "p": {
             "$i": {
-              ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['id','name','k','r']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && ($i != '3' || newData.parent().parent().child('n').val() == 4) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().substring(2, newData.child('id').val().length)).val() == auth.uid))",
+              ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['id','name','k','r']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && ($i != '3' || newData.parent().parent().child('n').val() == 4) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))",
               "id": {
                 ".validate": "newData.isString()"
               },
@@ -606,7 +606,7 @@
           },
           "p": {
             "$i": {
-              ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['id','name','k']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().substring(2, newData.child('id').val().length)).val() == auth.uid))",
+              ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['id','name','k']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))",
               "id": {
                 ".validate": "newData.isString()"
               },
@@ -727,7 +727,7 @@
           },
           "p": {
             "$i": {
-              ".validate": "($i.matches(/^[0-1]$/) || ($i.matches(/^[2-3]$/) && newData.parent().parent().child('n').val() == 4)) && newData.hasChildren(['id','name','k','r']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().substring(2, newData.child('id').val().length)).val() == auth.uid))",
+              ".validate": "($i.matches(/^[0-1]$/) || ($i.matches(/^[2-3]$/) && newData.parent().parent().child('n').val() == 4)) && newData.hasChildren(['id','name','k','r']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('k').isString() && newData.child('k').val().length <= 40 && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))",
               "id": {
                 ".validate": "newData.isString()"
               },
