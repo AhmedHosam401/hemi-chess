@@ -1,0 +1,45 @@
+name: Sign-in setup (temporary)
+
+# Temporary tool, started by hand (Actions tab > Run workflow). It is removed again once the sign-in move is finished.
+#   action = probe  : read-only. Prints whether sign-in is initialised / enabled and whether a public web key can be found.
+#   action = enable : turns on sign-in with email + password (and registers a web app if the project has none).
+#   action = migrate: checks that signing up and importing a password hash both work (with a throw-away test user that is
+#                     deleted again), then moves every existing account into sign-in with its current password and records
+#                     which sign-in user owns which name in the database. Safe to run again.
+# Uses the same FIREBASE_SERVICE_ACCOUNT secret as the rules workflow. It never prints passwords, hashes or the secret key.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: probe, enable or migrate
+        required: true
+        default: probe
+        type: choice
+        options: [probe, enable, migrate]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-setup
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install the auth library
+        run: npm install --no-save --prefix "$RUNNER_TEMP/gal" google-auth-library
+
+      - name: Run
+        env:
+          MODE: ${{ inputs.action }}
+        run: |
+          if [ -z "$SA_JSON" ]; then echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is not set"; exit 1; fi
+          NODE_PATH="$RUNNER_TEMP/gal/node_modules" node .github/scripts/auth-setup.js
