@@ -157,10 +157,28 @@ async function migrate() {
   console.log('RESULT: ok -', plan.length, 'account(s) are now in sign-in and recorded in the database');
 }
 
+/* after the new sign-in is live: remove the old password hash / salt from every account that is safely in sign-in */
+async function purge() {
+  const users = await dbCall('GET', 'halfchess/users') || {}, owners = await dbCall('GET', 'halfchess/owners') || {};
+  const keys = Object.keys(users).sort(), withOld = keys.filter(k => users[k] && (users[k].hash || users[k].salt || users[k].iter));
+  console.log('accounts:', keys.length, '| with old password data:', withOld.length);
+  const have = await lookup(keys.map(emailFor)), byMail = {}; have.forEach(u => { byMail[u.email] = u.localId; });
+  let done = 0;
+  for (const k of withOld) {
+    const uid = byMail[emailFor(k)];
+    if (!uid || owners[k] !== uid) { console.log('  NOT removed (not safely in sign-in yet):', JSON.stringify(k)); continue; }
+    await dbCall('PATCH', 'halfchess/users/' + k, { hash: null, salt: null, iter: null });
+    done++; console.log('  cleaned', JSON.stringify(k));
+  }
+  const left = Object.values(await dbCall('GET', 'halfchess/users') || {}).filter(r => r && (r.hash || r.salt)).length;
+  console.log('RESULT: cleaned', done, '| still holding old password data:', left);
+}
+
 (async () => {
   await auth();
   if (MODE === 'probe') await probe();
   else if (MODE === 'enable') await enable();
   else if (MODE === 'migrate') await migrate();
+  else if (MODE === 'purge') await purge();
   else throw new Error('unknown mode ' + MODE);
 })().catch(e => { console.error('ERROR:', e.message); process.exit(1); });

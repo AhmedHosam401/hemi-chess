@@ -6,17 +6,18 @@ name: Sign-in setup (temporary)
 #   action = migrate: checks that signing up and importing a password hash both work (with a throw-away test user that is
 #                     deleted again), then moves every existing account into sign-in with its current password and records
 #                     which sign-in user owns which name in the database. Safe to run again.
+#   action = purge  : removes the old password hash / salt from accounts that are safely in sign-in.
 # Uses the same FIREBASE_SERVICE_ACCOUNT secret as the rules workflow. It never prints passwords, hashes or the secret key.
 
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: probe, enable or migrate
+        description: probe, enable, migrate or purge
         required: true
         default: probe
         type: choice
-        options: [probe, enable, migrate]
+        options: [probe, enable, migrate, purge]
 
 permissions:
   contents: read
