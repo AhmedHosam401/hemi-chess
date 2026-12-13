@@ -125,6 +125,20 @@ async function expect(label, p, shouldPass) {
   await expect('a second invite to the same player right away is refused', A.ref(H + 'invites/carol/alice').set({ code: 'RATE3', name: 'Alice', ts: T }), false);
   await expect('an invite with a made-up time is refused', A.ref(H + 'invites/dave/alice').set({ code: 'RATE4', name: 'Alice', ts: 5 }), false);
 
+  /* a draw by agreement lives in the room (Duo, Hand & Brain, Alliance, Card chess) */
+  for (const g of ['duo', 'quad', 'cc']) {
+    await expect(g + ': a draw offer can be made', A.ref(H + g + '/DW1/dw').set({ by: 0, ply: 12, ok: { 0: true } }), true);
+    await expect(g + ': another seat can agree', B.ref(H + g + '/DW1/dw/ok/1').set(true), true);
+    await expect(g + ': another seat can decline', B.ref(H + g + '/DW1/dw/no/2').set(true), true);
+    await expect(g + ': the offer can be withdrawn', A.ref(H + g + '/DW1/dw').remove(), true);
+    await expect(g + ': an offer from a seat that does not exist is refused', A.ref(H + g + '/DW2/dw').set({ by: 7, ply: 1 }), false);
+    await expect(g + ': an offer without its move count is refused', A.ref(H + g + '/DW2/dw').set({ by: 0 }), false);
+    await expect(g + ': an offer with extra fields is refused', A.ref(H + g + '/DW2/dw').set({ by: 0, ply: 1, x: 1 }), false);
+    await expect(g + ': an answer that is not "yes" is refused', A.ref(H + g + '/DW2/dw').set({ by: 0, ply: 1, ok: { 1: false } }), false);
+    await expect(g + ': an answer from seat 9 is refused', A.ref(H + g + '/DW2/dw').set({ by: 0, ply: 1, ok: { 9: true } }), false);
+    await expect(g + ': an answer with no open offer is refused', A.ref(H + g + '/DW3/dw/ok/1').set(true), false);
+  }
+
   /* guests still play */
   await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
   await expect('a guest can join the matching queue', G.ref(H + 'queue/Q1').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, c: 1 }), true);

@@ -476,11 +476,33 @@
               ".validate": "$ply.matches(/^[0-9]{1,4}$/) && newData.isString() && newData.val().matches(/^[pnbrqk]$/) && !data.exists()"
             }
           },
-          "$other": {
-            ".validate": false
-          },
           "bd": {
             ".validate": "(newData.val() == 'h' || newData.val() == 'f') && !data.exists()"
+          },
+          "dw": {
+            ".validate": "newData.hasChildren(['by','ply'])",
+            "by": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "ply": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+            },
+            "ok": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "no": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
           }
         }
       },
@@ -651,6 +673,28 @@
           "next": {
             ".validate": "newData.isString() && newData.val().length <= 8"
           },
+          "dw": {
+            ".validate": "newData.hasChildren(['by','ply'])",
+            "by": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "ply": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+            },
+            "ok": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "no": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
           "$other": {
             ".validate": "false"
           }
@@ -777,6 +821,28 @@
           },
           "n": {
             ".validate": "newData.val() == 4 && !data.exists()"
+          },
+          "dw": {
+            ".validate": "newData.hasChildren(['by','ply'])",
+            "by": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "ply": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+            },
+            "ok": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "no": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
           },
           "$other": {
             ".validate": false
