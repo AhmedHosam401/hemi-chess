@@ -15,6 +15,8 @@ const only = process.argv.slice(2);
   const rooms = {
     'halfchess/duo/D8F': { v: 1, bd: 'f', created: now - 99999, n: 4, k: 1, tm: 'rand', tc: { base: 300, inc: 0 }, go: now - 60000, mv: MV, p: four() },
     'halfchess/duo/D4H': { v: 1, bd: 'h', created: now - 99999, n: 4, k: 1, tm: 'rand', tc: { base: 300, inc: 0 }, go: now - 60000, mv: 'e2e3 e7e6 f2f3 f7f6', p: four() },
+    'halfchess/duo/D8A': { v: 1, bd: 'f', created: now - 99999, n: 4, k: 1, tm: 'rand', tc: { base: 300, inc: 0 }, go: now - 60000, mv: MV + ' f1e1 b7b5 a4b3 d7d6', res: { r: '1/2-1/2', why: 'agreed' }, p: four() },
+    'halfchess/duo/D4A': { v: 1, bd: 'h', created: now - 99999, n: 4, k: 1, tm: 'rand', tc: { base: 300, inc: 0 }, go: now - 60000, mv: 'e2e3 e7e6 f2f3 f7f6 g2g3 g7g6 h2h3 h7h6', res: { r: '1/2-1/2', why: 'agreed' }, p: four() },
     'halfchess/duo/HB8': { v: 1, bd: 'f', created: now - 99999, n: 4, k: 1, tm: 'r', hb: true, hbt: { 10: 'n' }, tc: { base: 300, inc: 0 }, go: now - 60000, mv: MV, p: four() },
     'halfchess/duo/HB4': { v: 1, bd: 'h', created: now - 99999, n: 4, k: 1, tm: 'r', hb: true, hbt: { 2: 'n' }, tc: { base: 300, inc: 0 }, go: now - 60000, mv: 'e2e3 e7e6', p: four() },
     'halfchess/duo/DWAIT': { v: 1, bd: 'f', created: now - 5000, n: 4, k: 1, tm: 'rand', tc: { base: 300, inc: 0 }, p: { 0: pm('ahmed', 'Ahmed', 1380, { t: 1 }), 1: pm('sara', 'Sara', 1310, { t: 2 }) } },
@@ -40,6 +42,10 @@ const only = process.argv.slice(2);
     'duel-4x8': [null, async pg => { await pg.evaluate(() => { window.__hc.enter({ mode: 'cpu', v: 'h', level: 3, humanColor: 1, flipped: false, tc: { base: 300, inc: 0 }, names: { w: 'Ahmed', b: 'Computer' } }, ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5c6','d7c6','f3e5','d8d4','e5c6','d4e4','d1e2','e4e2','e1e2','b7c6','h2h3','c8e6']); }); await pg.waitForTimeout(500); }],
     'duo-8x8': ['#d=D8F'], 'duo-4x8': ['#d=D4H'], 'hb-8x8': ['#d=HB8'], 'hb-4x8': ['#d=HB4'], 'room-duo': ['#d=DWAIT'],
     'alliance-8x8': ['#q=AL8'], 'alliance-over': ['#q=AL8O'], 'cards-8x8': ['#c=CC8'], 'cards-4x8': ['#c=CC4'], 'cards-2p': ['#c=CC2'],
+    'review-8x8': [null, async pg => { await pg.evaluate(() => { const mv = ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1','f8e7','f1e1','b7b5','a4b3','d7d6','c2c3','e8g8','h2h3','c6a5','b3c2','c7c5','d2d4','d8c7','b1d2','c5d4']; window.__hc.varFns.openReview({ id: 1, ts: Date.now(), mode: 'cpu', level: 3, names: { w: 'Ahmed', b: 'Mohamed' }, me: 1, moves: mv, result: '1/2-1/2', reason: 'draw', tc: { base: 300, inc: 0 }, review: null, v: 'f' }); }); await pg.waitForTimeout(1200); await pg.evaluate(() => { const b = document.querySelector('#rail [data-act=ana]'); if (b && !document.querySelector('#rail .rb.on')) b.click(); }); await pg.waitForTimeout(3500); }],
+    'ana-moves-4x8': [null, async pg => { await pg.evaluate(() => { window.__hc.enter({ mode: 'analysis', v: 'h', ana: true }, ['a2a4','a7a5','c1b3','c8b6','b2b3','b7b6','b1c3','b8c6','c3c4','c7c5','a1a2','a8a7']); }); await pg.waitForTimeout(2500); }],
+    'duo-ana-8x8': ['#d=D8A', async pg => { await pg.click('#duoGame [data-d=analyse]'); await pg.waitForTimeout(3500); }],
+    'duo-ana-4x8': ['#d=D4A', async pg => { await pg.click('#duoGame [data-d=analyse]'); await pg.waitForTimeout(3500); }],
     'analysis-8x8': [null, async pg => { await pg.evaluate(() => window.__hc.startAna('f')); await pg.waitForTimeout(800); }],
     'analysis-4x8': [null, async pg => { await pg.evaluate(() => window.__hc.startAna('h')); await pg.waitForTimeout(800); }]
   };
