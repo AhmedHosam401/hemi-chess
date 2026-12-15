@@ -71,7 +71,7 @@ const NOISE = /ERR_TUNNEL|ERR_NAME|ERR_INTERNET|ERR_CONNECTION|Failed to load re
   await pg.click('[data-cc=bot]'); await pg.waitForSelector('[data-v=go]'); await pg.click('[data-v=go]');
   await pg.waitForFunction(() => { const D = window.__hc.cc(); return D && D.started && D.bd === 'ch'; });
   ok(await pg.evaluate(() => document.querySelectorAll('#cBoard .sqs > *').length) === 32, 'vs computer: the board has 32 squares');
-  ok(await pg.evaluate(() => document.querySelector('#ccWrap').classList.contains('cc4')), 'vs computer: 4x8 layout class');
+  ok(await pg.evaluate(() => document.querySelector('#ccWrap').classList.contains('cc12') && !document.querySelector('#ccWrap').classList.contains('f8')), 'vs computer: 4x8 layout class');
   const noOverflow = await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); ok(noOverflow, 'no sideways scroll at 390px');
   await pg.screenshot({ path: '/home/claude/work/shots/cc4-bot-390.png' });
   // play with random legal tokens for a while; the computer must answer
