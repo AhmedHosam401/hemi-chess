@@ -46,6 +46,8 @@ const only = process.argv.slice(2);
     'ana-moves-4x8': [null, async pg => { await pg.evaluate(() => { window.__hc.enter({ mode: 'analysis', v: 'h', ana: true }, ['a2a4','a7a5','c1b3','c8b6','b2b3','b7b6','b1c3','b8c6','c3c4','c7c5','a1a2','a8a7']); }); await pg.waitForTimeout(2500); }],
     'duo-ana-8x8': ['#d=D8A', async pg => { await pg.click('#duoGame [data-d=analyse]'); await pg.waitForTimeout(3500); }],
     'duo-ana-4x8': ['#d=D4A', async pg => { await pg.click('#duoGame [data-d=analyse]'); await pg.waitForTimeout(3500); }],
+    'alliance-ana': [null, async pg => { await pg.click('#bnav [data-tab=modes]'); await pg.click('[data-act=mview][data-k=board]'); await pg.click('.bcard[data-board=f] .bgame[data-g=alli]'); await pg.waitForSelector('[data-q=qa-ana]'); await pg.click('[data-q=qa-ana]'); await pg.waitForTimeout(2500); }],
+    'alliance-ana-over': ['#q=AL8O', async pg => { await pg.click('#duoGame [data-q=analyse]'); await pg.waitForTimeout(3500); }],
     'analysis-8x8': [null, async pg => { await pg.evaluate(() => window.__hc.startAna('f')); await pg.waitForTimeout(800); }],
     'analysis-4x8': [null, async pg => { await pg.evaluate(() => window.__hc.startAna('h')); await pg.waitForTimeout(800); }]
   };

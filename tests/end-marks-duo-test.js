@@ -23,6 +23,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const settle = () => pg.waitForTimeout(1700);
   ok(await pg.evaluate(() => { const D = window.__hc.duo(); return !!D && D.over && D.game.moves.length === 4; }), 'Duo: the finished game opened');
   await pg.click('[data-d=analyse]');
+  await pg.click('[data-d=dmkrev]');
   await pg.waitForFunction(() => { const D = window.__hc.duo(); return D && D.rvState === 'done'; }, null, { timeout: 90000 }).catch(() => console.log('review did not finish'));
   await pg.waitForTimeout(500);
   const go = n => pg.evaluate(n => { const D = window.__hc.duo(); document.querySelector('[aria-label=first]').click(); for (let i = 0; i < n; i++) document.querySelector('[aria-label=next]').click(); return D.viewPly; }, n);
