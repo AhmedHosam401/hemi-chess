@@ -26,6 +26,12 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
     // review from the board
     await pg.click('#rail [data-act=mkrev]'); await pg.waitForTimeout(1500);
     ok(await pg.evaluate(() => window.__hc.S().mode) === 'review', name + ' "run a review" opens the review');
+    ok(await pg.evaluate(() => document.querySelector('#gamewrap').classList.contains('rvscr') && !document.querySelector('#rvPanel').hidden && getComputedStyle(document.querySelector('.boardcol')).display === 'none'), name + ' the review opens on its own long screen (no board)');
+    ok(await pg.$eval('#gTitle', e => e.textContent.trim()) === 'المراجعة', name + ' review screen title');
+    await pg.waitForSelector('#rvPanel .rvgo', { timeout: 5000 });
+    await pg.click('#rvPanel [data-act=rvana]'); await pg.waitForTimeout(800);
+    ok(await pg.evaluate(() => !document.querySelector('#gamewrap').classList.contains('rvscr') && getComputedStyle(document.querySelector('.boardcol')).display !== 'none' && document.querySelector('#rvPanel').hidden), name + ' the analysis button leads to the analysis screen (board, no review card)');
+    ok(await pg.$eval('#gTitle', e => e.textContent.trim()) === 'التحليل', name + ' analysis screen title');
     const t2 = await pg.$eval('#rail', e => [...e.querySelectorAll('.rb')].map(x => x.textContent.trim()).join('|'));
     ok(/المراجعة/.test(t2) && !/جديد/.test(t2), name + ' review tools: ' + t2);
     await pg.waitForTimeout(3000);
@@ -37,6 +43,12 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
       await pg.click('#rail [data-act=undo]'); await pg.waitForTimeout(400); await pg.click('#rail [data-act=undo]'); await pg.waitForTimeout(500);
       ok(await pg.evaluate(() => !window.__hc.S().vr), name + ' take back goes back to the game');
     } else console.log('(no engine line yet, skipped)');
+    // the review tool and the back arrow both lead up to the review screen
+    await pg.click('#rail [data-act=rvgo]'); await pg.waitForTimeout(500);
+    ok(await pg.evaluate(() => document.querySelector('#gamewrap').classList.contains('rvscr')), name + ' the review tool returns to the review screen');
+    await pg.click('#rvPanel [data-act=rvana]'); await pg.waitForTimeout(500);
+    await pg.click('#gBack'); await pg.waitForTimeout(500);
+    ok(await pg.evaluate(() => document.querySelector('#gamewrap').classList.contains('rvscr') && !document.querySelector('#game').hidden), name + ' back from the analysis goes up to the review screen');
     await pg.context().close();
   }
   await br.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

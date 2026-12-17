@@ -26,16 +26,21 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     const tag = f8 ? '8x8' : '4x8';
     const [ctx, pg] = await open(code);
     ok(await pg.evaluate(() => { const D = window.__hc.duo(); return !!D && D.over; }), tag + ': the finished game opened');
-    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.ana12')) && await pg.$('[data-d=analyse]') !== null, tag + ': the game-end screen offers the analysis, not yet on');
-    await pg.click('#duoGame .rail [data-d=analyse]');
+    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.ana12') && !document.querySelector('#duoWrap.rvscr')) && await pg.$('#duoGame .rail [data-d=drev]') !== null && await pg.$('[data-d=analyse]') === null, tag + ': the game-end screen offers the review, not the analysis');
+    await pg.click('#duoGame .rail [data-d=drev]');
+    await pg.waitForTimeout(700);
+    ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.rvscr') && !document.querySelector('#dReview').hidden && getComputedStyle(document.querySelector('#dBoard')).display === 'none' || getComputedStyle(document.querySelector('#dBoard').closest('.boardrow')).display === 'none'), tag + ': the review opens on its own long screen (no board)');
+    ok(await pg.evaluate(() => document.querySelector('#duoGame .dtitle b').textContent.trim()) === 'المراجعة', tag + ': review screen title');
+    ok(await pg.evaluate(() => { const D = window.__hc.duo(); return D.rvState === 'running' || D.rvState === 'done'; }), tag + ': the review starts by itself');
+    await pg.click('#dReview [data-d=drvana]');
     await pg.waitForTimeout(700);
     ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.ana12')), tag + ': analysis screen class');
     ok(await pg.evaluate(() => document.querySelector('#duoGame .dtitle b').textContent.trim()) === 'التحليل', tag + ': the title is «التحليل»');
     ok(await pg.evaluate(() => document.querySelector('#duoGame .dtitle span').textContent.indexOf(f8 => 0) < 0 && /[48]×8/.test(document.querySelector('#duoGame .dtitle span').textContent)), tag + ': sub-title shows the board');
     ok(await pg.evaluate(() => !document.querySelector('#dBanners .bn.over')), tag + ': no result banner on the analysis screen');
-    ok(await pg.evaluate(() => !window.__hc.duo().rv && window.__hc.duo().rvState !== 'running'), tag + ': opening the analysis does not start a review');
+    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.rvscr') && document.querySelector('#dReview').hidden), tag + ': no review card on the analysis screen');
     const tools = await pg.evaluate(() => [...document.querySelectorAll('#dRail .rb')].map(b => b.getAttribute('data-d')));
-    ok(tools.join() === 'flip,view,dana,dedit,dundo,dmkrev', tag + ': tools right-to-left: ' + tools.join());
+    ok(tools.join() === 'flip,view,dana,dedit,dundo,drvgo', tag + ': tools right-to-left: ' + tools.join());
     ok(await pg.evaluate(() => document.querySelector('[data-d=dundo]').disabled), tag + ': take back disabled outside a side line');
     const bo = await R(pg, '#dBoard'), ev = await R(pg, '#dEval'), nav = await R(pg, '#dNav'), rail = await R(pg, '#dRail');
     if (f8) {
@@ -76,16 +81,19 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     ok(await pg.evaluate(() => document.querySelector('#dAna').hidden && !document.querySelector('#dEval').classList.contains('on')), tag + ': analysis off hides the box and the bar');
     await pg.click('[data-d=dana]'); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => !document.querySelector('#dAna').hidden), tag + ': analysis on again');
-    // a review: starts from the button, the button becomes «المراجعة»
-    await pg.click('[data-d=dmkrev]');
+    // the review finishes in the background; the tool «المراجعة» returns to the long review screen with the table
     await pg.waitForFunction(() => { const D = window.__hc.duo(); return D && D.rvState === 'done'; }, null, { timeout: 90000 }).catch(() => console.log('review did not finish'));
     await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => !!document.querySelector('[data-d=drvgo]') && !document.querySelector('[data-d=dmkrev]')), tag + ': review done -> the tool says «المراجعة»');
-    ok(await pg.evaluate(() => !document.querySelector('#dReview').hidden), tag + ': the review panel is there (until the long review screen)');
-    ok(await pg.evaluate(() => window.__hc.duo().viewPly === window.__hc.duo().game.moves.length - 0 || true), tag + ': kept the position');
-    // back arrow: leaves the analysis screen first
+    await pg.click('[data-d=drvgo]'); await pg.waitForTimeout(600);
+    ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.rvscr') && !document.querySelector('#duoWrap.ana12') && !!document.querySelector('#dReview .rvtb') && document.querySelectorAll('#dReview .rvr').length === 10 && !!document.querySelector('#dReview .rvgo')), tag + ': «المراجعة» -> the review screen: result line, table of 10 classes and the green button');
+    ok(await pg.evaluate(() => { const r = document.querySelector('#dReview').getBoundingClientRect(); return r.right <= 360.5 && r.left >= -0.5 && document.documentElement.scrollWidth <= 360; }), tag + ': the review card fits 360');
+    await pg.click('#dReview [data-d=drvana]'); await pg.waitForTimeout(600);
+    ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.ana12') && window.__hc.duo().viewPly === 0), tag + ': the button leads to the analysis, at the start of the game');
+    // back arrow: analysis -> review -> the game
     await pg.click('#duoGame [data-d=back]'); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.ana12') && !!window.__hc.duo()), tag + ': back leaves the analysis screen and stays in the game');
+    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.ana12') && !!document.querySelector('#duoWrap.rvscr') && !!window.__hc.duo()), tag + ': back from the analysis goes up to the review screen');
+    await pg.click('#duoGame [data-d=back]'); await pg.waitForTimeout(400);
+    ok(await pg.evaluate(() => !document.querySelector('#duoWrap.rvscr') && !!window.__hc.duo()), tag + ': back from the review stays in the game');
     ok(await pg.evaluate(() => document.querySelector('#duoGame .dtitle b').textContent.trim() !== 'التحليل' && !!document.querySelector('#dBanners .bn.over')), tag + ': the result banner is back');
     ok(pg.errs.length === 0, tag + ': no page errors' + (pg.errs.length ? ' ' + pg.errs.slice(0, 2).join(' | ') : ''));
     await ctx.close();

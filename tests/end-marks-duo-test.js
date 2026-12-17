@@ -22,10 +22,10 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const marks = () => pg.evaluate(() => [...document.querySelectorAll('#duo .badge.mk')].filter(e => !e.hidden && e.getClientRects().length && e.querySelector('.kdn')).length);
   const settle = () => pg.waitForTimeout(1700);
   ok(await pg.evaluate(() => { const D = window.__hc.duo(); return !!D && D.over && D.game.moves.length === 4; }), 'Duo: the finished game opened');
-  await pg.click('[data-d=analyse]');
-  await pg.click('[data-d=dmkrev]');
+  await pg.click('[data-d=drev]');
   await pg.waitForFunction(() => { const D = window.__hc.duo(); return D && D.rvState === 'done'; }, null, { timeout: 90000 }).catch(() => console.log('review did not finish'));
   await pg.waitForTimeout(500);
+  await pg.click('#dReview [data-d=drvana]'); await pg.waitForTimeout(500);
   const go = n => pg.evaluate(n => { const D = window.__hc.duo(); document.querySelector('[aria-label=first]').click(); for (let i = 0; i < n; i++) document.querySelector('[aria-label=next]').click(); return D.viewPly; }, n);
   await go(4); await settle();
   ok(await marks() === 1, 'Duo: the checkmate king badge shows at the game\'s last position: ' + await marks());
