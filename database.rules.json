@@ -267,6 +267,9 @@
             "mv": {
               ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length < 4000"
             },
+            "cl": {
+              ".validate": "newData.isString() && newData.val().length < 4000"
+            },
             "c": {
               ".validate": "newData.isNumber()"
             },

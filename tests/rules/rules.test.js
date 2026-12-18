@@ -81,6 +81,8 @@ async function expect(label, p, shouldPass) {
   /* saved games */
   await expect('another account cannot save a game into my history', B.ref(H + 'archive/alice/ABCD2').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1 }), false);
   await expect('I can save my own finished online game', A.ref(H + 'archive/alice/ABCD2').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1 }), true);
+  await expect('a saved game can carry the time left after each move', A.ref(H + 'archive/alice/cabc123def').set({ ts: 1, k: 'cpu', w: 'Alice', b: 'Computer', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, lv: 3, cl: '300 300 297 295 290 288' }), true);
+  await expect('the move times must be a text', A.ref(H + 'archive/alice/cabc456def').set({ ts: 1, k: 'cpu', w: 'Alice', b: 'Computer', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, lv: 3, cl: [300, 300] }), false);
 
   /* claiming a name */
   const signup = (db, key, uid) => db.ref('halfchess').update({ ['users/' + key]: { name: key, created: 1, uid, stats: { w: 0, l: 0, d: 0 } }, ['owners/' + key]: uid, ['uids/' + uid]: key });
