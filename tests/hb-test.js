@@ -96,7 +96,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   ok(rows.every(r => r && r.g === 1), 'all four players have a rating row under hbrankf');
   ok(rows[0].r > 1200 && rows[2].r < 1200, 'the winners gained and the losers lost');
   ok(names.every(n => !(db.get('halfchess/duorankf/' + n) || {}).g && !(db.get('halfchess/duorank/' + n) || {}).g), 'Duo ratings are untouched');
-  ok(await A.evaluate(() => [...document.querySelectorAll('[data-d=analyse],[data-d=view]')].length) > 0, 'analysis is offered after the game');
+  ok(await A.evaluate(() => [...document.querySelectorAll('[data-d=drev],[data-d=analyse],[data-d=view]')].length) > 0, 'analysis is offered after the game');
   await A.screenshot({ path: '/home/claude/work/shots/hb-over-390.png' });
 
   // ---------- 2. brain away: the hand may name the type

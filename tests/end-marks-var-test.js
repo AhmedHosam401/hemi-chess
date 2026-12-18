@@ -18,6 +18,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.evaluate(([v, moves, result, reason]) => { window.__hc.varFns.openReview({ id: 1, ts: 1, mode: 'cpu', level: 3, v, names: { w: 'A', b: 'B' }, me: 1, moves, result, reason }); }, [v, moves, result, reason]);
     await pg.waitForFunction(() => { const S = window.__hc.S(); return S && S.rvState === 'done'; }, null, { timeout: 60000 }).catch(() => console.log('review did not finish'));
     await pg.waitForTimeout(500);
+    if (await pg.evaluate(() => !!window.__hc.S().rvScr)) { await pg.click('[data-act=rvana]'); await pg.waitForTimeout(500); }
   }
   // ---- 8x8: fool's mate, a real checkmate at the last ply
   const fool = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];

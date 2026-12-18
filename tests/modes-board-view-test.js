@@ -36,7 +36,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   // 4. every game opens directly, back returns to the Modes tab (still by board)
   const cases = [
     ['f', 'duo', 'f', 'شطرنج 8×8'], ['f', 'alli', 't', 'شطرنج التحالف'], ['f', 'cc', 'f', 'شطرنج الكروت'], ['f', 'cc4', 'f', '4 لاعبين'], ['h', 'cc4', 'h', '4 لاعبين'],
-    ['h', 'duo', 'h', 'شطرنج 4×8'], ['x', 'alli', 'tx', 'شطرنج التحالف'], ['c4', 'alli', 'tc4', 'الملتقى'], ['p4', 'alli', 'tp4', 'المروحة'], ['x', 'quad', 'x', 'الرقعة الأساسية'], ['c4', 'quad', 'c4', 'الملتقى'], ['p4', 'quad', 'p4', 'المروحة']
+    ['h', 'duo', 'h', 'شطرنج 4×8'], ['x', 'alli', 'tx', 'شطرنج التحالف'], ['c4', 'alli', 'tc4', 'الملتقى'], ['p4', 'alli', 'tp4', 'المروحة'], ['x', 'quad', 'x', 'الساحة'], ['c4', 'quad', 'c4', 'الملتقى'], ['p4', 'quad', 'p4', 'المروحة']
   ];
   for (const [bd, g, b, word] of cases) {
     await pg.click('.bcard[data-board=' + bd + '] .bgame[data-g=' + g + ']');

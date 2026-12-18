@@ -45,7 +45,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await pg.waitForFunction(() => document.querySelectorAll('#qAnaBox .qab').length > 0, null, { timeout: 40000 }).catch(() => { });
   ok(await pg.evaluate(() => !!document.querySelector('#qAnaBox .atl') && document.querySelectorAll('#qAnaBox .qab').length > 0), 'best-moves box with the engine rows');
   ok(await pg.evaluate(() => document.querySelector('#qWrap').classList.contains('hasev')), 'the team bar is on');
-  { const a = await R('#qRail'), m = await R('#duoGame .qmvp'), b = await R('#qAnaBox'); ok(a.y < m.y && m.y < b.y, 'order: tools / moves / best moves'); }
+  { const a = await R('#qRail'), m = await R('#duoGame .qmvp'), b = await R('#qAnaBox'); ok(a.y < b.y && b.y < m.y, 'order: tools / best moves / moves'); }
   // a side line from the engine's first row, take back twice
   await pg.click('#qAnaBox .qab'); await pg.waitForTimeout(600);
   ok(await pg.evaluate(() => !!window.__hc.qx.D().vr), 'a tapped row opens a side line');
@@ -64,7 +64,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await pg.waitForFunction(() => { const D = window.__hc.qx.D(); return D && D.rvState === 'done'; }, null, { timeout: 240000 }).catch(() => console.log('review did not finish'));
   await pg.waitForTimeout(300);
   await pg.click('[data-q=qa-rvgo]'); await pg.waitForTimeout(700);
-  ok(await pg.evaluate(() => !!document.querySelector('#qWrap.rvscr') && !document.querySelector('#qWrap.ana12') && document.querySelectorAll('#qReview .rvr').length === 10 && document.querySelectorAll('#qReview .rvp').length === 4 && !!document.querySelector('#qReview .rvgo')), '«المراجعة» -> review screen: 4 players, the table of 10 classes, the green button');
+  ok(await pg.evaluate(() => !!document.querySelector('#qWrap.rvscr') && !document.querySelector('#qWrap.ana12') && document.querySelectorAll('#qReview .rvr').length === 11 && document.querySelectorAll('#qReview .rvp').length === 4 && !!document.querySelector('#qReview .rvgo')), '«المراجعة» -> review screen: 4 players, the table of 11 classes, the green button');
   ok(await pg.evaluate(() => { const r = document.querySelector('#qReview').getBoundingClientRect(); return r.right <= 360.5 && r.left >= -0.5 && document.documentElement.scrollWidth <= 360; }), 'the review card fits 360');
   await pg.click('#qReview [data-q=qrvana]'); await pg.waitForTimeout(700);
   ok(await pg.evaluate(() => !!document.querySelector('#qWrap.ana12') && window.__hc.qx.D().idx === 0), 'the button leads to the analysis, at the start of the game');

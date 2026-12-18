@@ -64,8 +64,8 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.waitForFunction(() => document.querySelectorAll('#dAna .aline.try').length > 0, null, { timeout: 30000 }).catch(() => { });
     ok(await pg.evaluate(() => !!document.querySelector('#dAna .atl') && document.querySelectorAll('#dAna .aline.try').length > 0), tag + ': best-moves box with engine lines');
     ok(await pg.evaluate(() => document.querySelector('#dEval').classList.contains('on')), tag + ': the eval bar shows a value');
-    // order: tools -> moves -> best moves (8x8)
-    if (f8) { const a = await R(pg, '#dRail'), m = await R(pg, '#duoGame .mvcol'), b = await R(pg, '#dAna'); ok(a.y < m.y && m.y < b.y, tag + ': order tools / moves / best moves'); }
+    // order: tools -> best moves -> moves (8x8)
+    if (f8) { const a = await R(pg, '#dRail'), m = await R(pg, '#duoGame .mvcol'), b = await R(pg, '#dAna'); ok(a.y < b.y && b.y < m.y, tag + ': order tools / best moves / moves'); }
     // a side line: try the first engine move, take back
     await pg.evaluate(() => document.querySelector('[aria-label=last]').click()); await pg.waitForTimeout(400);
     await pg.waitForFunction(() => document.querySelectorAll('#dAna .aline.try').length > 0, null, { timeout: 30000 }).catch(() => { });
@@ -85,7 +85,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.waitForFunction(() => { const D = window.__hc.duo(); return D && D.rvState === 'done'; }, null, { timeout: 90000 }).catch(() => console.log('review did not finish'));
     await pg.waitForTimeout(300);
     await pg.click('[data-d=drvgo]'); await pg.waitForTimeout(600);
-    ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.rvscr') && !document.querySelector('#duoWrap.ana12') && !!document.querySelector('#dReview .rvtb') && document.querySelectorAll('#dReview .rvr').length === 10 && !!document.querySelector('#dReview .rvgo')), tag + ': «المراجعة» -> the review screen: result line, table of 10 classes and the green button');
+    ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.rvscr') && !document.querySelector('#duoWrap.ana12') && !!document.querySelector('#dReview .rvtb') && document.querySelectorAll('#dReview .rvr').length === 11 && !!document.querySelector('#dReview .rvgo')), tag + ': «المراجعة» -> the review screen: result line, table of 11 classes and the green button');
     ok(await pg.evaluate(() => { const r = document.querySelector('#dReview').getBoundingClientRect(); return r.right <= 360.5 && r.left >= -0.5 && document.documentElement.scrollWidth <= 360; }), tag + ': the review card fits 360');
     await pg.click('#dReview [data-d=drvana]'); await pg.waitForTimeout(600);
     ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.ana12') && window.__hc.duo().viewPly === 0), tag + ': the button leads to the analysis, at the start of the game');
