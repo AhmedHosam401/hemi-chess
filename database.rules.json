@@ -270,6 +270,9 @@
             "cl": {
               ".validate": "newData.isString() && newData.val().length < 4000"
             },
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() >= -400 && newData.val() <= 400"
+            },
             "c": {
               ".validate": "newData.isNumber()"
             },
