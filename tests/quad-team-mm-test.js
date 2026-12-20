@@ -63,7 +63,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const hcode = await H.evaluate(() => window.__hc.qx.D().code);
   ok(db.get('halfchess/quad/' + hcode + '/bd') === 'tp4', 'the new room is on tp4');
   await H.screenshot({ path: '/home/claude/work/shots/tq-lobby-390.png', fullPage: true });
-  await H.click('[data-q=botfill]'); await H.waitForSelector('[data-v=go]'); await H.click('[data-v=go]');
+  await H.click('[data-q=botfill]'); await H.waitForSelector('.lvs .lvgo'); await H.click('.lvs .lvgo');
   await H.waitForFunction(() => !document.querySelector('[data-q=start][disabled]') && document.querySelector('[data-q=start]'), null, { timeout: 15000 });
   ok([1, 2, 3].every(i => /^bot:/.test(db.get('halfchess/quad/' + hcode + '/p/' + i + '/id'))), 'the three empty seats are computers');
   await H.click('[data-q=start]');
