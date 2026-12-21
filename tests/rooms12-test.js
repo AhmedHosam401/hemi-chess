@@ -35,7 +35,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await shot('rooms-duo');
   /* the computer in the empty place */
   await pg.click('#duoRoom [data-d=botseat]'); await pg.waitForSelector('.lvs .lvgrid button', { timeout: 5000 }); await pg.waitForTimeout(400);
-  const tiles = await txt('.lvs .lvgrid button'); ok(tiles.length === 6 && /مبتدئ 500/.test(tiles[0]) && /ماستر 3000/.test(tiles[5]), 'six levels with the rating: ' + tiles.join(' | '));
+  const tiles = await txt('.lvs .lvgrid button'); ok(tiles.length === 6 && /مبتدئ 500 Elo/.test(tiles[0]) && /ماستر 3000 Elo/.test(tiles[5]), 'six levels with the rating: ' + tiles.join(' | '));
   ok(/في المكان ده بس/.test((await txt('.lvs .lvd'))[0]), 'one place: its own text');
   await shot('rooms-level');
   await pg.click('.lvs .lvgrid button[data-k="4"]'); await pg.click('.lvs .lvgo'); await pg.waitForTimeout(900);
