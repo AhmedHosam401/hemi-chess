@@ -20,7 +20,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const P = []; for (const n of names) P.push(await page(n, 'h'));
   const E = await page('erin', 'f');
   ok((await P[0].locator('.seg.ccbd button.on').getAttribute('data-v')) === 'h', 'opening Hand & Brain from the 4x8 card selects the 4x8 board');
-  ok((await P[0].locator('.dtile').innerText()).indexOf('4×8') >= 0, 'rating tile names the 4x8 board');
+  ok((await P[0].locator('.dtitle').innerText()).indexOf('4×8') >= 0, 'the title names the 4x8 board');
   await P[0].screenshot({ path: '/home/claude/work/shots/hb-menu-390.png', fullPage: true });
   await P[0].reload(); await P[0].waitForSelector('.seg.ccbd');
   ok((await P[0].locator('.seg.ccbd button.on').getAttribute('data-v')) === 'h', 'refresh keeps the Hand & Brain page and its board');

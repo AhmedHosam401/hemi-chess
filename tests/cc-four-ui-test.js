@@ -34,7 +34,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   ok(await A.locator('.seg.ccpl button.on').getAttribute('data-p') === '4', 'opening the 4-player row selects 4 players');
   ok(await A.locator('.seg.ccbd button.on').getAttribute('data-b') === 'c', '... on the 8x8 board');
   ok(await A.locator('[data-cc=bot]').count() === 0, '4 players: no "play the computer" card');
-  ok((await A.locator('.dtile').innerText()).indexOf('4') >= 0, 'rating tile mentions 4 players');
+  ok((await A.locator('.dtitle').innerText()).indexOf('4') >= 0, 'the title mentions 4 players');
   await A.reload(); await A.waitForSelector('.seg.ccpl');
   ok(await A.locator('.seg.ccpl button.on').getAttribute('data-p') === '4', 'refresh keeps the 4-player page');
   await A.click('.seg.ccpl button[data-p="2"]'); ok(await A.locator('[data-cc=bot]').count() === 1, '2 players: the computer card is back');

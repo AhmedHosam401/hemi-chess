@@ -19,12 +19,12 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const names = ['alice', 'bob', 'carol', 'dave'];
   const P = []; for (const n of names) P.push(await page(n, 'x', 'alli'));
   const E = await page('erin', 'c4', 'alli'), F = await page('frank', 'x', 'quad');
-  ok((await P[0].locator('.seg.ccbd button.on').getAttribute('data-b')) === 'tx', 'opening Alliance from the 14x14 card selects the tx board');
-  ok((await E.locator('.seg.ccbd button.on').getAttribute('data-b')) === 'tc4', 'opening Alliance from the junction card selects tc4');
-  ok((await P[0].locator('.dtile').innerText()).indexOf('14×14') >= 0, 'rating tile names the 14x14 board');
+  ok((await P[0].locator('.brow').getAttribute('data-b')) === 'tx', 'opening Alliance from the 14x14 card selects the tx board');
+  ok((await E.locator('.brow').getAttribute('data-b')) === 'tc4', 'opening Alliance from the junction card selects tc4');
+  ok((await P[0].locator('.dtitle').innerText()).indexOf('14×14') >= 0, 'the title names the 14x14 board');
   await P[0].screenshot({ path: '/home/claude/work/shots/tq-menu-390.png', fullPage: true });
-  await P[0].reload(); await P[0].waitForSelector('.seg.ccbd');
-  ok((await P[0].locator('.seg.ccbd button.on').getAttribute('data-b')) === 'tx', 'refresh keeps the Alliance page and its board');
+  await P[0].reload(); await P[0].waitForSelector('.brow');
+  ok((await P[0].locator('.brow').getAttribute('data-b')) === 'tx', 'refresh keeps the Alliance page and its board');
   await P[0].click('[data-d=back]'); await P[0].waitForSelector('[data-act=mview]');
   ok(true, 'back from a directly opened page returns to the Modes tab');
   await P[0].click('[data-act=mview][data-k=board]').catch(() => { }); await P[0].click('.bcard[data-board=x] .bgame[data-g=alli]'); await P[0].waitForSelector('[data-mm=find]');
@@ -57,7 +57,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(bds.includes('tc4') && bds.includes('x'), 'the two other searches wait in the queue on their own boards: ' + bds.join());
   // ---------- host with computers on the pinwheel board
   const H = await page('gina', 'p4', 'alli');
-  ok((await H.locator('.seg.ccbd button.on').getAttribute('data-b')) === 'tp4', 'Alliance from the pinwheel card selects tp4');
+  ok((await H.locator('.brow').getAttribute('data-b')) === 'tp4', 'Alliance from the pinwheel card selects tp4');
   await H.click('[data-q=create]'); await H.waitForSelector('[data-v=go]'); await H.click('[data-v=go]');
   await H.waitForSelector('[data-q=botfill]', { timeout: 15000 });
   const hcode = await H.evaluate(() => window.__hc.qx.D().code);
