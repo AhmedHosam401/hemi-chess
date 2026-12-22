@@ -33,8 +33,8 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   ok(/Omar/.test(rows[0].t) && /5 .{1,3}\+ 5/.test(rows[0].t) && /الثنائي/.test(rows[0].t), 'names, the game type and the time are in the row: ' + rows[0].t);
   await pg.screenshot({ path: '/home/claude/work/shots12/rsq-' + THEME + '.png' });
   /* My games list: the same square (Alice's online games against Sara: win, loss, win, draw, ...) */
-  const pg2 = await ctx.newPage(); await pg2.goto('http://localhost:8765/index.html'); await pg2.evaluate(() => localStorage.removeItem('hc_view')); await pg2.reload(); await pg2.waitForSelector('[data-tab=games]', { state: 'visible', timeout: 15000 });
-  await pg2.click('[data-tab=games]'); await pg2.waitForSelector('#gmList .hrow', { timeout: 10000 }); await pg2.waitForTimeout(800);
+  const pg2 = await ctx.newPage(); await pg2.goto('http://localhost:8765/index.html'); await pg2.evaluate(() => localStorage.removeItem('hc_view')); await pg2.reload(); await pg2.waitForSelector('[data-tab=more]', { state: 'visible', timeout: 15000 });
+  await pg2.click('[data-tab=more]'); await pg2.click('[data-act=go-games]'); await pg2.waitForSelector('#gmList .hrow', { timeout: 10000 }); await pg2.waitForTimeout(800);
   const gl = await pg2.$$eval('#gmList .hrow', rs => rs.slice(0, 5).map(r => { const q = r.querySelector('.rsq'); return q ? q.textContent.trim() + ':' + q.className.replace('rsq ', '') + ':' + Math.round(q.getBoundingClientRect().width) : 'none:' + (r.querySelector('.res') || { textContent: '' }).textContent; }));
   console.log(JSON.stringify(gl));
   ok(gl.length >= 4 && gl.slice(0, 4).join('|') === '+:win:44|\u2212:loss:44|+:win:44|=:draw:44', 'my games list shows the squares: ' + gl.join('|'));
