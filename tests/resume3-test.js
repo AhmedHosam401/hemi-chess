@@ -22,20 +22,22 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
       await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(700);
       return txt;
     };
+    const openList = async () => { if (!(await pg.$('#dlg[open] .hrow.rsm'))) { await pg.click('#home [data-act=resumes]'); await pg.waitForTimeout(400); } };
+    const closeList = async () => { if (await pg.$('#dlg[open] .rslist')) { await pg.click('#dlg .dlgx'); await pg.waitForTimeout(300); } };
     const rows = () => pg.evaluate(() => [...document.querySelectorAll('.hrow.rsm')].map(r => r.querySelector('.ht b').textContent + ' / ' + r.querySelector('.ht span').textContent));
     // 1) leave a game: exit message + it lands in the list
     await play('f', ['e2e4', 'e7e5']);
     const msg = await leave();
     ok(/هتتحفظ في تابع من حيث توقفت/.test(msg), theme + ': exit message says it is saved in the list');
     ok(await pg.evaluate(() => /تابع من حيث توقفت/.test(document.body.textContent)), theme + ': the section title is «تابع من حيث توقفت»');
-    let r = await rows(); ok(r.length === 1 && /2 نقلة/.test(r[0]) && /8×8/.test(r[0]), theme + ': one row with 2 moves: ' + r.join('; '));
+    await openList(); let r = await rows(); await closeList(); ok(r.length === 1 && /2 نقلة/.test(r[0]) && /8×8/.test(r[0]), theme + ': one row with 2 moves: ' + r.join('; '));
     // 2) four games: only the newest 3 stay
     await play('h', ['e2e3']); await pg.evaluate(() => 0);
     await pg.evaluate(() => { try { window.__hc.S(); } catch (e) { } });
     await leave().catch(() => 0);
     await play('f', ['d2d4', 'd7d5', 'c2c4']); await leave().catch(() => 0);
     await play('f', ['g1f3']); await leave().catch(() => 0);
-    r = await rows(); ok(r.length === 3, theme + ': at most 3 rows: ' + r.length);
+    await openList(); r = await rows(); ok(r.length === 3, theme + ': at most 3 rows: ' + r.length);
     ok(r.every(x => !/e2e4/.test(x)) && r.some(x => /1 نقلة/.test(x)), theme + ': oldest dropped, newest kept: ' + r.join('; '));
     // 3) sizes: Resume 34 high, bin 34 x 34
     const sz = await pg.evaluate(() => { const b = document.querySelector('.hrow.rsm .mini.pri').getBoundingClientRect(), d = document.querySelector('.hrow.rsm .mini.danger').getBoundingClientRect(); return [Math.round(b.height), Math.round(d.width), Math.round(d.height)]; });
@@ -45,10 +47,10 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.click('.hrow.rsm .mini.pri'); await pg.waitForTimeout(800);
     ok(await pg.evaluate(() => { const S = window.__hc.S(); return !!S && S.mode === 'local' && S.game.moves.length === 1; }), theme + ': the newest game opens with its move');
     await pg.click('#gBack'); await pg.waitForTimeout(400); await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(600);
-    r = await rows(); ok(r.length === 3, theme + ': back in the list after leaving again: ' + r.length);
+    await openList(); r = await rows(); await closeList(); ok(r.length === 3, theme + ': back in the list after leaving again: ' + r.length);
     // 5) delete
-    await pg.click('.hrow.rsm .mini.danger'); await pg.waitForTimeout(400);
-    await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=del]'); await pg.waitForTimeout(500);
+    await openList(); await pg.click('.hrow.rsm .mini.danger'); await pg.waitForTimeout(400);
+    await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=del], #dlg[open] [data-v=ok], #dlg[open] [data-v=yes]'); await pg.waitForTimeout(600);
     r = await rows(); ok(r.length === 2, theme + ': after delete 2 rows left: ' + r.length);
     ok(pg.errs.length === 0, theme + ': no page errors ' + pg.errs.join('|'));
     await ctx.close();
