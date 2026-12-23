@@ -37,7 +37,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   /* ---------- signed out, phone ---------- */
   let pg = await make(360, 800);
   const home = await text(pg, '#home');
-  ok(/لغز اليوم/.test(home) && /لسه مفيش سلسلة/.test(home), 'daily puzzle card with no streak yet');
+  ok(/لغز اليوم/.test(home) && /سلسلة يوم/.test(home), 'daily puzzle card with the app streak of day one');
   ok(await pg.$$eval('#home .rtiles.home3 .rtile', els => els.map(e => e.getAttribute('data-cat')).join()) === 'bullet,blitz,rapid', 'three rating tiles: Bullet, Blitz, Rapid (no Classic)');
   ok(/سجّل دخول تشوف أصحابك المتصلين وتتحداهم/.test(home) && /دخول/.test(home), 'friends line asks to sign in');
   ok(/لسه مفيش مباريات أونلاين/.test(home), 'recent games: none yet');
@@ -105,7 +105,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   for (let i = 0; i < pz.s.length; i += 2) { await pg.evaluate((u) => window.__hc.varFns.playUci(u, 'human'), String(pz.s[i]).split('|')[0]); await wait(pg, 1100); }
   ok(/حليتها/.test(await text(pg, '#dlg')), 'puzzle solved');
   await goHome(pg);
-  ok(/سلسلتك: يوم واحد ✓/.test(await text(pg, '#home .hcard.daily')), 'the streak counts it: ' + await text(pg, '#home .hcard.daily'));
+  ok(/✓[\s\S]*سلسلة يوم/.test(await text(pg, '#home .hcard.daily')), 'solved today is ticked, the app streak stays: ' + await text(pg, '#home .hcard.daily'));
   await pg.click('#home .hcard.daily .ht'); await wait(pg);
   ok(/ألغاز تكتيكية/.test(await text(pg, '#dlg')), 'tapping the card opens the puzzle list');
   await pg.click('#dlg [data-v=x]'); await wait(pg);
