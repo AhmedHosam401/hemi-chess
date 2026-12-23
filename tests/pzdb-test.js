@@ -61,15 +61,14 @@ const srv = http.createServer((q, r) => {
   await p.click('[data-act=pzmix]'); await p.waitForTimeout(1500);
   const after = await p.evaluate(() => { const S = window.__hc.S(); return !!(S && S.pz && S.pz.db); });
   chk(after || (await p.textContent('body')).includes('معرفناش'), 'mix offline: plays cached or says so');
-  // never reachable: the old tactics stay
+  // never reachable: the tab says so and offers another try
   const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await c2.addInitScript(() => { window.__HC_PZ = 'http://localhost:9141/pz/v1/'; });
   const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
   await q.goto('http://localhost:8765/index.html'); await q.click('[data-tab=pz]'); await q.waitForSelector('.pzoff');
-  chk((await q.$('[data-act=pzhalf], [data-act=puzzles]')) !== null, 'old tactics row');
+  chk((await q.$('[data-act=pzhalf], [data-act=puzzles]')) === null, 'no built-in list');
   await q.screenshot({ path: '../shots13/pz-off.png' });
   up = true; await q.click('[data-act=pzretry]'); await q.waitForSelector('.pzsec'); chk(true, 'retry works');
-  await q.click('[data-act=pzhalf]'); await q.waitForSelector('#dlg[open] .pzgrid'); chk(true, 'half board list');
   chk(!errs.length, 'errors ' + errs.join(';'));
   console.log(bad ? 'FAILED ' + bad : 'ALL OK ' + ok); await br.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.message.split('\n').slice(0, 3).join(' ')); process.exit(1); });

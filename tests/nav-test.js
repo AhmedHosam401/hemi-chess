@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   }
   await p.goBack(); await p.waitForTimeout(150); chk(await htab() === 'play', 'system back to home ' + await htab());
   await p.click('[data-tab=pz]'); chk(await htab() === 'pz', 'pz'); await p.screenshot({ path: '../shots13/nav-pz.png' });
-  await p.click('#home [data-act=puzzles]'); chk(await p.$('#dlg[open] .pzgrid') !== null, 'puzzle list'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  chk((await p.$('[data-act=pzhalf], [data-act=puzzles]')) === null && !!(await p.$('[data-act=trn-streak]')), 'no built-in puzzle list');
   await p.click('[data-tab=learn]'); chk(await htab() === 'learn', 'learn'); await p.screenshot({ path: '../shots13/nav-learn.png' });
   await p.reload(); await p.waitForSelector('#bnav .bt'); chk(await htab() === 'learn', 'reload keeps tab');
   await p.click('#btnAcct'); chk(await htab() === 'me', 'acct circle');

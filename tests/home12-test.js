@@ -1,6 +1,7 @@
 /* 12 Dec "basics" pictures: the home screen, the board chip and its dialog, Play -> «ابدأ لعبة», computer level, new room, daily puzzle, tools */
 const { chromium } = require('playwright');
 const mock = require('./mock-rtdb.js');
+const pzlib = require('./mock-pz.js')(9145);
 const URL = process.env.URL || 'http://localhost:8765/index.html';
 let fails = 0;
 function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); }
@@ -15,7 +16,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const make = async (w, h, extra) => {
     const ctx = await br.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
     await ctx.addInitScript((ex) => {
-      window.__HC_DB = 'http://localhost:9133';
+      window.__HC_PZ = 'http://localhost:9145/pz/v1/'; window.__HC_DB = 'http://localhost:9133';
       try {
         if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', '1');
         localStorage.setItem('hc_settings', JSON.stringify({ lang: 'ar', theme: 'light' }));
@@ -98,17 +99,20 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await goHome(pg);
   ok(/غرفة أونلاين مفتوحة/.test(await text(pg, '#home')), 'the open room shows on home');
 
-  /* daily puzzle */
-  await pg.click('#home [data-act=daily]'); await wait(pg, 900);
-  const pz = await pg.evaluate(() => { const S = window.__hc.S(); return { mode: S.mode, s: S.pz.p.s, v: S.v }; });
-  ok(pz.mode === 'puzzle' && pz.v === 'f', '«حلّ» opens today’s puzzle on the chosen board');
-  for (let i = 0; i < pz.s.length; i += 2) { await pg.evaluate((u) => window.__hc.varFns.playUci(u, 'human'), String(pz.s[i]).split('|')[0]); await wait(pg, 1100); }
-  ok(/حليتها/.test(await text(pg, '#dlg')), 'puzzle solved');
+  /* daily puzzle: from the library, 8x8, the same one all day */
+  await pg.click('#home [data-act=daily]'); await wait(pg, 1500);
+  const pz = await pg.evaluate(() => { const S = window.__hc.S(); return { mode: S.mode, s: S.pz.p.s, v: S.v, id: S.pz.rec.i, daily: S.pz.daily }; });
+  ok(pz.mode === 'puzzle' && pz.v === 'f' && pz.daily, '«حلّ» opens today’s puzzle from the library');
+  for (let i = 1; i < pz.s.length; i += 2) { await pg.evaluate((u) => window.__hc.varFns.playUci(u, 'human'), pz.s[i]); await wait(pg, 1100); }
+  ok(/حليتها/.test(await text(pg, '#gamewrap')), 'puzzle solved');
   await goHome(pg);
   ok(/✓[\s\S]*سلسلة يوم/.test(await text(pg, '#home .hcard.daily')), 'solved today is ticked, the app streak stays: ' + await text(pg, '#home .hcard.daily'));
+  await pg.click('#home [data-act=daily]'); await wait(pg, 1200);
+  ok(await pg.evaluate((id) => window.__hc.S().pz.rec.i === id, pz.id), 'the same puzzle all day');
+  await goHome(pg);
   await pg.click('#home .hcard.daily .ht'); await wait(pg);
-  ok(/ألغاز تكتيكية/.test(await text(pg, '#dlg')), 'tapping the card opens the puzzle list');
-  await pg.click('#dlg [data-v=x]'); await wait(pg);
+  ok(!!(await pg.$('#home #pzdb')), 'tapping the card opens the puzzles tab');
+  await pg.click('#bnav [data-tab=play]'); await wait(pg);
 
   /* tools */
   await pg.click('#home [data-act=anamenu]'); await wait(pg);
