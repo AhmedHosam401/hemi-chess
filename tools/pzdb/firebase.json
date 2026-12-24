@@ -1,0 +1,21 @@
+{
+  "hosting": {
+    "public": "public",
+    "headers": [
+      {
+        "source": "/pz/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        "source": "/pz/**/*.json.gz",
+        "headers": [
+          { "key": "Content-Encoding", "value": "gzip" },
+          { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+name: Publish puzzle library
+
+# One-off: builds pz/v1 from the CC0 puzzle CSV and publishes it to Firebase Hosting (project hemi-chess).
+# Removed again once the library is online.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/puzzles-hosting.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puzzles-hosting
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download the source
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/p.csv.zst" https://database.lichess.org/lichess_db_puzzle.csv.zst
+          ls -l "$RUNNER_TEMP/p.csv.zst"
+
+      - name: Build the library
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/site"
+          zstd -dc "$RUNNER_TEMP/p.csv.zst" | python3 -I tools/pzdb/build.py "$RUNNER_TEMP/site/public"
+          cp tools/pzdb/firebase.json "$RUNNER_TEMP/site/"
+          python3 -c "import json,sys; n=json.load(open(sys.argv[1]))['total']; sys.exit(0 if n >= 5000000 else 'only %d puzzles' % n)" "$RUNNER_TEMP/site/public/pz/v1/catalog.json"
+          du -sh "$RUNNER_TEMP/site/public"
+          df -h /
+
+      - name: Publish to hosting
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$RUNNER_TEMP/sa.json"' EXIT
+          cd "$RUNNER_TEMP/site"
+          set -o pipefail
+          npx --yes firebase-tools@latest deploy --only hosting --project hemi-chess --non-interactive 2>&1 | grep -v "^ *i  hosting: \(uploading\|hashing\)" | tail -n 60
+
+      - name: Check what is being served
+        run: python3 -I tools/pzdb/check.py https://hemi-chess.web.app/pz/v1/
