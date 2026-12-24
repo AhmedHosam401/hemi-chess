@@ -1,7 +1,8 @@
 name: Publish puzzle library
 
-# One-off: builds pz/v1 from the CC0 puzzle CSV and publishes it to Firebase Hosting (project hemi-chess).
-# Removed again once the library is online.
+# One-off: mines the 4x8 puzzles (pz/h1), builds the 8x8 library from the CC0 puzzle CSV (pz/v1)
+# and publishes both to Firebase Hosting (project hemi-chess). A release replaces the whole site,
+# so both libraries go out together. Removed again once they are online.
 
 on:
   push:
@@ -18,27 +19,74 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  mine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Mine 4x8 puzzles with the game's own rules and engine
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/app" "$RUNNER_TEMP/out"
+          unzip -q hemi-chess-site.zip index.html -d "$RUNNER_TEMP/app"
+          for c in 1 2 3 4; do
+            node tools/pzdb/gen-half.js "$RUNNER_TEMP/app/index.html" "$RUNNER_TEMP/out/h-$PART-$c.jsonl" 2700 $((PART * 10 + c)) &
+          done
+          wait
+          wc -l "$RUNNER_TEMP"/out/*.jsonl
+
+      - name: Keep the puzzles
+        uses: actions/upload-artifact@v4
+        with:
+          name: half-${{ matrix.part }}
+          path: ${{ runner.temp }}/out
+
   publish:
+    needs: mine
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Download the source
+      - name: Collect the 4x8 puzzles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: half-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/half
+
+      - name: Download the 8x8 source
         run: |
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/p.csv.zst" https://database.lichess.org/lichess_db_puzzle.csv.zst
           ls -l "$RUNNER_TEMP/p.csv.zst"
 
-      - name: Build the library
+      - name: Build both libraries
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/site"
+          python3 -I tools/pzdb/build.py --half "$RUNNER_TEMP/site/public" "$RUNNER_TEMP"/half/*.jsonl
           zstd -dc "$RUNNER_TEMP/p.csv.zst" | python3 -I tools/pzdb/build.py "$RUNNER_TEMP/site/public"
           cp tools/pzdb/firebase.json "$RUNNER_TEMP/site/"
-          python3 -c "import json,sys; n=json.load(open(sys.argv[1]))['total']; sys.exit(0 if n >= 5000000 else 'only %d puzzles' % n)" "$RUNNER_TEMP/site/public/pz/v1/catalog.json"
-          du -sh "$RUNNER_TEMP/site/public"
+          total() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['total'])" "$RUNNER_TEMP/site/public/pz/$1/catalog.json"; }
+          test "$(total v1)" -ge 5000000
+          test "$(total h1)" -ge 20000
+          du -sh "$RUNNER_TEMP/site/public/pz/"*
           df -h /
+
+      - name: Keep the 4x8 library with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: library-h1
+          path: ${{ runner.temp }}/site/public/pz/h1
 
       - name: Publish to hosting
         env:
@@ -52,4 +100,6 @@ jobs:
           npx --yes firebase-tools@latest deploy --only hosting --project hemi-chess --non-interactive 2>&1 | grep -v "^ *i  hosting: \(uploading\|hashing\)" | tail -n 60
 
       - name: Check what is being served
-        run: python3 -I tools/pzdb/check.py https://hemi-chess.web.app/pz/v1/
+        run: |
+          python3 -I tools/pzdb/check.py https://hemi-chess.web.app/pz/v1/
+          python3 -I tools/pzdb/check.py https://hemi-chess.web.app/pz/h1/
