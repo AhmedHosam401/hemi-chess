@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   let ok = 0, bad = 0; const chk = (c, m) => { c ? ok++ : bad++; if (!c) console.log('FAIL ' + m); };
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9141/pz/v1/'; window.__HC_DB = 'http://localhost:9142'; });
+  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9141/pz/v1/'; if (!localStorage.getItem('hc_hb')) localStorage.setItem('hc_hb', '"f"'); window.__HC_DB = 'http://localhost:9142'; });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#bnav .bt');
   await p.click('[data-tab=pz]'); await p.waitForSelector('.pzsec');
@@ -63,7 +63,7 @@ const srv = http.createServer((q, r) => {
   chk(after || (await p.textContent('body')).includes('معرفناش'), 'mix offline: plays cached or says so');
   // never reachable: the tab says so and offers another try
   const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await c2.addInitScript(() => { window.__HC_PZ = 'http://localhost:9141/pz/v1/'; });
+  await c2.addInitScript(() => { window.__HC_PZ = 'http://localhost:9141/pz/v1/'; if (!localStorage.getItem('hc_hb')) localStorage.setItem('hc_hb', '"f"'); });
   const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
   await q.goto('http://localhost:8765/index.html'); await q.click('[data-tab=pz]'); await q.waitForSelector('.pzoff');
   chk((await q.$('[data-act=pzhalf], [data-act=puzzles]')) === null, 'no built-in list');

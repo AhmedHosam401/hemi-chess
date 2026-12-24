@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   let ok = 0, bad = 0; const chk = (c, m) => { c ? ok++ : bad++; if (!c) console.log('FAIL ' + m); };
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9144/pz/v1/'; window.__HC_DB = 'http://localhost:9142'; });
+  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9144/pz/v1/'; if (!localStorage.getItem('hc_hb')) localStorage.setItem('hc_hb', '"f"'); window.__HC_DB = 'http://localhost:9142'; });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const meta = () => p.evaluate(() => JSON.parse(localStorage.getItem('hc_pack') || 'null'));
   const ready = () => p.waitForFunction(() => { const S = window.__hc && window.__hc.S(); return S && S.pz && S.pz.pack && S.pz.step >= 1 && !S.pz.busy; });

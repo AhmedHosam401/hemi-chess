@@ -19,7 +19,7 @@ const sqOf = n => (+n[1] - 1) * 8 + 'abcdefgh'.indexOf(n[0]);
 (async () => {
   let ok = 0, bad = 0; const chk = (c, m) => { c ? ok++ : bad++; if (!c) console.log('FAIL ' + m); };
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9143/pz/v1/'; window.__HC_DB = 'http://localhost:9142'; });
+  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9143/pz/v1/'; if (!localStorage.getItem('hc_hb')) localStorage.setItem('hc_hb', '"f"'); window.__HC_DB = 'http://localhost:9142'; });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const S = () => p.evaluate(() => { const S = window.__hc.S(); if (!S) return null; const z = S.pz || {}; return { mode: S.mode, id: z.rec && z.rec.i, step: z.step, done: z.done, n: S.game.moves.length, fl: !!S.flipped, streak: z.streak, mist: z.mist, busy: z.busy }; });
   const ls = k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k);
