@@ -1,0 +1,31 @@
+/* settings: a page of its own, saved as soon as it is changed */
+const { chromium } = require('playwright');
+let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) bad++; };
+(async () => {
+  const br = await chromium.launch();
+  const ctx = await br.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { window.__HC_DB = 'http://localhost:9197'; if (!localStorage.getItem('hc_settings')) localStorage.setItem('hc_settings', JSON.stringify({ theme: 'dark', lang: 'ar' })); });
+  const pg = await ctx.newPage(); pg.on('pageerror', e => { console.log('ERR', String(e)); bad++; });
+  await pg.goto('http://localhost:8765/index.html'); await pg.waitForFunction(() => window.__hc && window.__hc.varFns, null, { timeout: 15000 });
+  const wait = () => pg.waitForTimeout(350);
+  await pg.click('#bnav [data-tab=more]'); await wait();
+  await pg.click('#home [data-act=settings]'); await wait();
+  ok(!!(await pg.$('#home #setPage')) && !(await pg.$('#dlg[open]')), 'settings open as a page, not a sheet');
+  ok(await pg.$('#home .pagehead .subback[data-act=go-more]'), 'with a back button');
+  await pg.screenshot({ path: '/home/claude/work/shots15/settings.png' });
+  await pg.click('#sgTheme [data-k=light]'); await wait();
+  const st = () => pg.evaluate(() => JSON.parse(localStorage.getItem('hc_settings')));
+  ok((await st()).theme === 'light' && await pg.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light', 'theme saved and applied at once');
+  await pg.click('#swSound'); await wait();
+  ok((await st()).sound === false, 'the sound switch is saved');
+  await pg.fill('#stName', 'Sami'); await pg.press('#stName', 'Tab'); await wait();
+  ok((await st()).name === 'Sami', 'the name is saved');
+  await pg.reload(); await pg.waitForFunction(() => window.__hc && window.__hc.varFns); await wait();
+  ok(!!(await pg.$('#home #setPage')) && (await pg.inputValue('#stName')) === 'Sami', 'still on the page with the values after a reload');
+  await pg.click('#home .subback'); await wait();
+  ok(!!(await pg.$('#home [data-act=settings]')) && !(await pg.$('#setPage')), 'back returns to «المزيد»');
+  await pg.click('#home [data-act=settings]'); await wait();
+  await pg.click('#sgLang [data-k=en]'); await wait();
+  ok((await st()).lang === 'en' && /Settings/.test(await pg.textContent('#home .pagehead')), 'language switches in place');
+  await br.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
+})();
