@@ -35,7 +35,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(tools.join() === 'rot,view,qa-tog,qa-edit,qa-undo,qa-rvgo', 'tools right-to-left: ' + tools.join());
   ok(await pg.evaluate(() => document.querySelector('[data-q=qa-undo]').disabled), 'take back disabled outside a side line');
   const bo = await R('#qBoard'), nav = await R('#qNav'), rail = await R('#qRail');
-  ok(Math.abs(bo.w - 328) <= 1, 'board 328: ' + bo.w);
+  ok(Math.abs(bo.w - 316) <= 1, 'board 316: ' + bo.w);
   ok(Math.abs(nav.w - 345) <= 1 && Math.abs(rail.w - 345) <= 1, 'content 345: nav ' + nav.w + ' tools ' + rail.w);
   ok(Math.abs(nav.h - 32) <= 1, 'nav height 32: ' + nav.h);
   const act = await pg.evaluate(() => ({ cards: document.querySelectorAll('.acard.on').length, runs: document.querySelectorAll('.acard .clk.run').length, base: [...document.querySelectorAll('.acard .clk')].map(c => c.textContent.trim()).join() }));

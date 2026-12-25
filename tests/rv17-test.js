@@ -60,13 +60,13 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   await pg.evaluate(n => window.__hc.goPly(n), N); await pg.waitForTimeout(200);
   let cN = await clk(); ok(cN.w !== c0.w && cN.w !== c1.w, 'the clocks change with the moves (' + cN.w + ')');
 
-  /* a side line: the board and its pieces get the 19% layer */
+  /* a side line: the squares get lighter (24%), the pieces stay as they are */
   await pg.evaluate(() => window.__hc.goPly(4)); await pg.waitForTimeout(200);
-  ok(await pg.evaluate(() => !document.querySelector('#gamewrap.vrl') && getComputedStyle(document.querySelector('#board'), '::after').content === 'none'), 'on the played line the board has no layer');
+  ok(await pg.evaluate(() => !document.querySelector('#gamewrap.vrl') && getComputedStyle(document.querySelector('#board .sqs'), '::after').content === 'none'), 'on the played line the board has no layer');
   const side = await pg.evaluate(() => { const S = window.__hc.S(); S.vr || window.__hc.varFns.forkHere(); const lm = S.game.pos.legalMoves(), u = S.game.core.uci(lm[lm.length - 1]); window.__hc.varFns.playUci(u, 'test'); return u; });
   await pg.waitForTimeout(500);
-  const lay = await pg.evaluate(() => { const b = document.querySelector('#board'), cs = getComputedStyle(b, '::after'); return [!!document.querySelector('#gamewrap.vrl'), cs.backgroundColor, cs.position, cs.zIndex]; });
-  ok(lay[0] && lay[1] === 'rgba(255, 255, 255, 0.19)' && lay[2] === 'absolute', 'in a side line the board gets one white layer of 19%: ' + lay.join(' | '));
+  const lay = await pg.evaluate(() => { const b = document.querySelector('#board .sqs'), cs = getComputedStyle(b, '::after'); return [!!document.querySelector('#gamewrap.vrl'), cs.backgroundColor, cs.position, cs.zIndex]; });
+  ok(lay[0] && lay[1] === 'rgba(255, 255, 255, 0.24)' && lay[2] === 'absolute', 'in a side line the squares get a white layer of 24%, under the pieces: ' + lay.join(' | '));
   await pg.evaluate(() => { const b = [...document.querySelectorAll('#rail .rb')].find(x => x.dataset.act === 'undo'); b && b.click(); }); await pg.waitForTimeout(300);
   await br.close();
   console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

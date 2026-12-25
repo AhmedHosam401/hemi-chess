@@ -25,8 +25,8 @@ const srv = http.createServer((q, r) => {
     return (await pz()).done;
   };
   await p.click('[data-tab=pz]'); await p.waitForSelector('.pzsec');
-  chk(await p.$$eval('.pzbseg button.on', x => x.map(e => e.textContent).join()) === '8×8', '8x8 chosen');
-  await p.click('.pzbseg [data-k=h]'); await p.waitForSelector('.pzbseg button.on[data-k=h]'); await p.waitForSelector('.pzsec');
+  chk(await p.$$eval('#hsize b', x => x.map(e => e.textContent).join()) === '8×8', '8x8 chosen');
+  await p.click('#hsize'); await p.waitForSelector('#hsize b:text-is("4×8")'); await p.waitForSelector('.pzsec');
   console.log(await p.$$eval('.pzsec summary b', x => x.map(e => e.textContent).join(' | ')));
   await p.screenshot({ path: '/home/claude/work/shots14/half-tab.png' });
   await p.click('.pzsec[data-i="0"] summary');
@@ -71,7 +71,7 @@ const srv = http.createServer((q, r) => {
   const row = a => p.textContent('[data-act=' + a + ']');
   const ls = k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k);
   const tag = () => p.$$eval('#home .pagehead h2', x => x.map(e => e.textContent).join(' / '));
-  const board = async v => { await home(); await p.click('.pzbseg [data-k=' + v + ']'); await p.waitForSelector('.pzbseg button.on[data-k=' + v + ']'); };
+  const board = async v => { await home(); const want = v === 'h' ? '4×8' : '8×8'; if ((await p.textContent('#hsize b')) !== want) await p.click('#hsize'); await p.waitForSelector('#hsize b:text-is("' + want + '")'); };
   await board('h');
   chk((await tag()).includes('التدريب 4×8'), 'training heading says 4x8');
   chk((await row('trn-streak')).includes('1'), '4x8 streak row shows its run');
@@ -148,7 +148,7 @@ const srv = http.createServer((q, r) => {
   chk((await ls('hc_evr')).n === 1, '8x8 evaluation saved');
   await home();
   // back to the full board
-  await home(); await p.click('.pzbseg [data-k=f]'); await p.waitForSelector('.pzsec');
+  await home(); if ((await p.textContent('#hsize b')) !== '8×8') await p.click('#hsize'); await p.waitForSelector('#hsize b:text-is("8×8")'); await p.waitForSelector('.pzsec');
   chk((await p.textContent('.hcard.daily')).includes('8×8'), 'daily card says 8x8 again');
   await p.click('[data-act=pzmix]'); await p.waitForFunction(() => window.__hc.S() && window.__hc.S().pz && window.__hc.S().pz.step === 1);
   chk(await p.evaluate(() => window.__hc.S().pz.p.f.split('/').length === 8 && window.__hc.S().pz.p.f.split('/')[0].length > 1), 'an 8x8 puzzle');

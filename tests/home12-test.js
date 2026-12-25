@@ -50,17 +50,30 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(await pg.evaluate(() => { const last = document.querySelector('#home .htools').getBoundingClientRect(), p = document.querySelector('.playbar').getBoundingClientRect(); return last.bottom <= p.top + 1; }), 'scrolled to the end, nothing hides under the Play bar');
   ok(await pg.evaluate(() => document.documentElement.hasAttribute('data-g12')), 'the home screen uses the new green');
 
-  /* board chip and dialog */
+  /* board chip: a tap switches the board, a long press opens the sheet */
+  const hold = async () => { const r = await pg.$eval('#hsize', e => { const q = e.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }); await pg.mouse.move(r[0], r[1]); await pg.mouse.down(); await wait(pg, 750); await pg.mouse.up(); await wait(pg, 400); };
   ok(await pg.$eval('#hsize', e => getComputedStyle(e).display !== 'none' && !e.disabled && /4×8/.test(e.textContent)), 'board chip is shown on home and can be tapped');
   await pg.click('#hsize'); await wait(pg);
+  ok(/8×8/.test(await text(pg, '#hsize')) && !(await pg.$('#dlg[open]')), 'one tap switches to 8×8 without any sheet');
+  await pg.click('#hsize'); await wait(pg);
+  ok(/4×8/.test(await text(pg, '#hsize')), 'a second tap goes back to 4×8');
+  await hold();
+  ok(await pg.$eval('#dlg', d => d.open) && /4×8/.test(await text(pg, '#hsize')), 'a long press opens the sheet, stays open after release, and does not switch');
   ok(/الرقعة الكاملة بكل قطعها/.test(await text(pg, '#dlg')) && /نص رقعة: 4 أعمدة × 8 صفوف/.test(await text(pg, '#dlg')), 'board dialog: the two boards');
   await pg.click('.bdrow[data-bv=f] .bdmore'); await wait(pg, 200);
   ok(await pg.$eval('.bdrow[data-bv=f] .bdrules', e => !e.hidden && /كش مات/.test(e.textContent)), '«شرح طريقة اللعب» opens the rules of that board');
   ok(await pg.$eval('.bdrow[data-bv=h]', e => e.classList.contains('on')), 'reading the rules does not change the choice');
   await pg.click('.bdrow[data-bv=f] .hbpick'); await pg.click('#dlg .dlgx'); await wait(pg);
   ok(/4×8/.test(await text(pg, '#hsize')), 'closing with X keeps the old board');
-  await pg.click('#hsize'); await wait(pg); await pg.click('.bdrow[data-bv=f] .hbpick'); await pg.click('#dlg [data-v=ok]'); await wait(pg, 700);
-  ok(/8×8/.test(await text(pg, '#hsize')), '«تم» switches to 8×8');
+  await pg.click('#hsize'); await wait(pg, 700);
+  ok(/8×8/.test(await text(pg, '#hsize')), 'the tap after a long press switches normally');
+  for (const t of ['modes', 'learn', 'more']) { await pg.click('#bnav [data-tab=' + t + ']'); await wait(pg); ok(await pg.$eval('#hsize', e => getComputedStyle(e).display === 'none'), 'no board chip on the ' + t + ' tab'); }
+  ok(!(await pg.$('#home [data-act=rules]')), 'no rules row under «المزيد»');
+  await pg.click('#bnav [data-tab=learn]'); await wait(pg);
+  ok(!(await pg.$('#home [data-act=rules]')), 'no rules row under «تعلم»');
+  await pg.click('#bnav [data-tab=pz]'); await wait(pg);
+  ok(await pg.$eval('#hsize', e => getComputedStyle(e).display !== 'none') && !(await pg.$('.pzbseg')), 'puzzles: the header chip, and no second selector');
+  await pg.click('#bnav [data-tab=play]'); await wait(pg);
 
   /* Play -> start a game against the computer */
   await pg.click('[data-act=start]'); await wait(pg);

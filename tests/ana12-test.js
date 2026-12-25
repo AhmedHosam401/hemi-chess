@@ -16,7 +16,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
     const m = await pg.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10]; }; return { board: r('#board'), ev: r('#evalbar'), top: r('#pbTop'), nav: r('#navrow'), rail: r('#rail'), mv: r('#mvPanel'), ana: r('#anaPanel'), w: document.documentElement.scrollWidth, tools: [...document.querySelectorAll('#rail .rb')].map(e => e.textContent.trim()).join('|'), nb: document.querySelector('.nb').getBoundingClientRect().height }; });
     console.log(name, JSON.stringify(m));
     ok(m.w <= 360, name + ' no horizontal scroll');
-    ok(v === 'f' ? Math.abs(m.board[1] - 328) < 1.5 && Math.abs(m.top[1] - 345) < 1.5 : Math.abs(m.board[1] - 224) < 1.5 && Math.abs(m.top[1] - 340) < 1.5, name + ' board and bar widths: ' + m.board[1] + ' / ' + m.top[1]);
+    ok(v === 'f' ? Math.abs(m.board[1] - 316) < 1.5 && Math.abs(m.top[1] - 345) < 1.5 : Math.abs(m.board[1] - 212) < 1.5 && Math.abs(m.top[1] - 340) < 1.5, name + ' board and bar widths: ' + m.board[1] + ' / ' + m.top[1]);
     ok(Math.abs(m.nb - 32) < 0.6, name + ' nav arrows 32px high');
     ok(m.tools === 'اقلب' + '|' + 'عرض' + '|' + 'تحليل' + '|' + 'عدّل' + '|' + 'تراجع' + '|' + 'جديد' + '|' + 'PGN' + '|' + 'اعمل مراجعة', name + ' 8 tools: ' + m.tools);
     ok(!/لوحة التحليل|المحرك/.test(await pg.$eval('#game', e => e.innerText)), name + ' no old wording');
