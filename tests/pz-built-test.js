@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   let bad = 0; const chk = (c, m) => { console.log((c ? 'ok ' : 'FAIL ') + m); if (!c) bad++; };
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9150/pz/v1/'; window.__HC_DB = 'http://localhost:9151'; });
+  await ctx.addInitScript(() => { window.__HC_PZ = 'http://localhost:9150/pz/v1/'; window.__HC_DB = 'http://localhost:9151'; localStorage.setItem('hc_hb', JSON.stringify('f')); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#bnav .bt');
   await p.click('[data-tab=pz]'); await p.waitForSelector('.pzsec');
