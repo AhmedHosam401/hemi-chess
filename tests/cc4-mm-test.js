@@ -12,7 +12,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(([u, mp, bd]) => { window.__HC_DB = 'http://localhost:' + mp; try { localStorage.setItem('hc_acct', JSON.stringify({ key: u, name: u })); localStorage.setItem('hc_ccv', JSON.stringify(bd)); } catch (e) { } }, [user, MP, bd]);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
-    await pg.goto(URL); await pg.waitForSelector('#bnav [data-tab=modes]'); await pg.click('#bnav [data-tab=modes]'); await pg.click('.mcard[data-act=cc]'); await pg.waitForSelector('[data-mm=find]');
+    await pg.goto(URL); await pg.waitForSelector('#bnav [data-tab=modes]'); await pg.click('#bnav [data-tab=modes]'); await pg.click('.mrow[data-act=cc]'); await pg.waitForSelector('[data-mm=find]');
     return pg;
   }
   const A = await page('alice', 'ch'), B = await page('bob', 'ch'), C = await page('carol', 'c');

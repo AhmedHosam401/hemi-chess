@@ -13,7 +13,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(([u, mp, bd, p]) => { window.__HC_DB = 'http://localhost:' + mp; try { localStorage.setItem('hc_acct', JSON.stringify({ key: u, name: u })); localStorage.setItem('hc_ccv', JSON.stringify(bd)); localStorage.setItem('hc_ccp', JSON.stringify(p)); } catch (e) { } }, [user, MP, bd, p]);
     const pg = await ctx.newPage(); pg.errs = []; all.push(pg); pg.on('pageerror', e => pg.errs.push(String(e)));
-    await pg.goto(URL); await pg.waitForSelector('#bnav [data-tab=modes]'); await pg.click('#bnav [data-tab=modes]'); await pg.click('.mcard[data-act=cc]'); await pg.waitForSelector('[data-mm=find]');
+    await pg.goto(URL); await pg.waitForSelector('#bnav [data-tab=modes]'); await pg.click('#bnav [data-tab=modes]'); await pg.click('.mrow[data-act=cc]'); await pg.waitForSelector('[data-mm=find]');
     return pg;
   }
   const find = async P => { await P.click('[data-mm=find][data-m=cc]'); await P.waitForSelector('[data-v=go]'); await P.click('[data-v=go]'); };

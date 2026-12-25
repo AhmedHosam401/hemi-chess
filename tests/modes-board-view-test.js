@@ -13,13 +13,13 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const tab = async () => { await pg.click('#bnav [data-tab=modes]'); await pg.waitForSelector('#home[data-htab=modes]'); };
   await tab();
   // 1. default = by mode, unchanged
-  ok(await pg.locator('.mcard[data-act=duo]').count() === 1 && await pg.locator('.mcard[data-act=quad]').count() === 1 && await pg.locator('.mcard[data-act=cc]').count() === 1, 'by-mode view still shows the three mode cards');
+  ok(await pg.locator('.mrow[data-act=duo]').count() === 1 && await pg.locator('.mrow[data-act=quad]').count() === 1 && await pg.locator('.mrow[data-act=cc]').count() === 1, 'by-mode view still shows the three mode cards');
   ok(await pg.locator('.bcard').count() === 0, 'no board cards in the by-mode view');
   ok(await pg.locator('.mview button.on').getAttribute('data-k') === 'mode', 'toggle starts on "by mode"');
   // 2. switch to by board
   await pg.click('[data-act=mview][data-k=board]');
   ok(await pg.locator('.bcard').count() === 5, 'five board cards');
-  ok(await pg.locator('.mcard[data-act=duo]').count() === 0, 'by-mode cards gone in the board view');
+  ok(await pg.locator('.mrow[data-act=duo]').count() === 0, 'by-mode cards gone in the board view');
   const ids = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board')));
   ok(ids.join() === 'f,h,x,c4,p4', 'boards in order: ' + ids.join());
   const games = await pg.$$eval('.bcard', e => e.map(x => [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
@@ -56,14 +56,14 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   }
   // 5. the original path is untouched: by mode -> Duo -> choice -> menu -> back -> choice -> back -> tab
   await pg.click('[data-act=mview][data-k=mode]');
-  ok(await pg.locator('.mcard[data-act=duo]').count() === 1, 'switch back to by mode');
-  await pg.click('.mcard[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
+  ok(await pg.locator('.mrow[data-act=duo]').count() === 1, 'switch back to by mode');
+  await pg.click('.mrow[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
   await pg.click('#duoMenu .vcard[data-v=f]'); await pg.waitForTimeout(150);
   await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-d=var]').count() === 2, 'by-mode path: back from the Duo menu goes to the board choice');
   await pg.click('[data-d=back]'); await pg.waitForSelector('#home:not([hidden])');
-  ok(await pg.locator('.mcard[data-act=duo]').count() === 1, 'by-mode path: back again lands on the by-mode tab');
-  await pg.click('.mcard[data-act=quad]'); await pg.waitForSelector('#duoMenu .vcard[data-q=board]');
+  ok(await pg.locator('.mrow[data-act=duo]').count() === 1, 'by-mode path: back again lands on the by-mode tab');
+  await pg.click('.mrow[data-act=quad]'); await pg.waitForSelector('#duoMenu .vcard[data-q=board]');
   await pg.click('#duoMenu .vcard[data-b=c4]'); await pg.waitForTimeout(150);
   await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-q=board]').count() === 3, 'by-mode path: back from a Quad board goes to the board choice');
@@ -73,7 +73,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await pg.click('.bcard[data-board=f] .bgame[data-g=duo]'); await pg.waitForSelector('#duo:not([hidden])');
   await pg.click('[data-d=back]'); await pg.waitForSelector('#home:not([hidden])');
   await pg.click('[data-act=mview][data-k=mode]');
-  await pg.click('.mcard[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
+  await pg.click('.mrow[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
   await pg.click('#duoMenu .vcard[data-v=h]'); await pg.waitForTimeout(150);
   await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-d=var]').count() === 2, 'after a by-board visit, the by-mode path still goes through the board choice');
