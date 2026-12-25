@@ -39,7 +39,8 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   let pg = await make(360, 800);
   const home = await text(pg, '#home');
   ok(/لغز اليوم/.test(home) && /سلسلة يوم/.test(home), 'daily puzzle card with the app streak of day one');
-  ok(await pg.$$eval('#home .rtiles.home3 .rtile', els => els.map(e => e.getAttribute('data-cat')).join()) === 'bullet,blitz,rapid', 'three rating tiles: Bullet, Blitz, Rapid (no Classic)');
+  ok(await pg.$$eval('#home .rtiles.home3 .rtile', els => els.map(e => e.getAttribute('data-cat')).join()) === 'bullet,blitz,rapid,classic', 'four rating tiles: Bullet, Blitz, Rapid, Classic');
+  ok(await pg.$eval('#home .rtiles.home3', el => { const b = el.getBoundingClientRect(), seen = [...el.children].filter(c => { const r = c.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }); return seen.map(c => c.dataset.cat).join() === 'bullet,blitz,rapid' && el.scrollWidth > el.clientWidth + 50 && document.documentElement.scrollWidth <= window.innerWidth; }), 'three are on screen, the fourth is reached by swiping, the page itself does not scroll sideways');
   ok(/سجّل دخول تشوف أصحابك المتصلين وتتحداهم/.test(home) && /دخول/.test(home), 'friends line asks to sign in');
   ok(/لسه مفيش مباريات أونلاين/.test(home), 'recent games: none yet');
   ok(!!(await pg.$('#home [data-act=anamenu]')) && !(await pg.$('#home [data-act=resumes]')), 'tools: analysis card, no resume card without saved games');
@@ -160,7 +161,9 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   pg = await make(360, 800, { hc_acct: { key: 'ahmed', name: 'Ahmed' } });
   await wait(pg, 1500);
   const fr = await text(pg, '#homeFr');
-  ok(/Sara/.test(fr) && !/Omar/.test(fr) && /تحدّى/.test(fr), 'only online friends, with a challenge button: ' + fr);
+  const cards = await pg.$$eval('#homeFr .fcard', els => els.map(e => e.dataset.name + ':' + e.querySelector('.stl').textContent + ':' + e.querySelector('.btn').textContent));
+  ok(cards.length >= 2 && /^Sara:متصل/.test(cards[0]) && cards.some(c => /^Omar:مش متصل:تحدّى$/.test(c)) && /تحدّى/.test(fr), 'a card for every friend, online first, each with a challenge button: ' + JSON.stringify(cards));
+  await pg.screenshot({ path: '/home/claude/work/shots15/home-friends.png' });
   await pg.click('[data-act=start]'); await wait(pg); await pg.click('.smode[data-m=online]'); await pg.click('#dlg [data-v=go]'); await wait(pg);
   ok(!(await pg.$('#olName')) && !!(await pg.$('#olFind')), 'signed in: no name box, «تحدّى صاحبك بالاسم» is there');
   ok(!pg.errs.length, 'no page errors ' + pg.errs.join(' ; '));
