@@ -172,7 +172,7 @@ async function expect(label, p, shouldPass) {
 
   /* tournaments: accounts only; the organiser runs it, players write their own entry and their own matches */
   const TO = H + 'tour/55555', Aa = A.ref(TO), Ba = B.ref(TO);
-  await env.withSecurityRulesDisabled(async ctx => { await ctx.database().ref(H + 'owners/carl').set('UC'); await ctx.database().ref(H + 'uids/UC').set('carl'); });
+  await env.withSecurityRulesDisabled(async ctx => { const db = ctx.database(); await db.ref(H + 'owners/carl').set('UC'); await db.ref(H + 'uids/UC').set('carl'); });
   const tour = { v: 1, created: Date.now(), host: 'alice', name: 'Cup', bd: 'h', rated: true, tc: { base: 180, inc: 2 }, fmt: 'rr', days: 0, semi: false, exp: 3, state: 'wait', p: { alice: { n: 'Alice', at: 1, r: 1200, d: 5 } } };
   await expect('tour: a guest cannot open one', G.ref(TO).set(tour), false);
   await expect('tour: nobody opens one in another name', B.ref(TO).set(tour), false);
