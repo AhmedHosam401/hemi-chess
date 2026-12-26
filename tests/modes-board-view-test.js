@@ -23,10 +23,10 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const ids = await pg.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board')));
   ok(ids.join() === 'f,h,x,c4,p4', 'boards in order: ' + ids.join());
   const games = await pg.$$eval('.bcard', e => e.map(x => [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
-  ok(games.join('|') === 'duo+alli+hb+cc+cc4|duo+hb+cc+cc4|alli+quad|alli+quad|alli+quad', 'games per board: ' + games.join('|'));
+  ok(games.join('|') === 'duo+alli+hb+cc+cc4+race|duo+hb+cc+cc4+race|alli+quad|alli+quad|alli+quad', 'games per board: ' + games.join('|'));
   ok(await pg.locator('.bcard[data-board=f] .vmini').count() === 1 && await pg.locator('.bcard[data-board=h] .vmini').count() === 1 && await pg.locator('.bcard[data-board=p4] .qmini').count() === 1, 'every card draws its board');
-  ok((await pg.locator('.bcard').first().innerText()).indexOf('5 ألعاب') >= 0, 'count pill says 5 games on 8x8');
-  ok((await pg.locator('.bcard[data-board=h]').innerText()).indexOf('4 ألعاب') >= 0, 'count pill says 4 games on 4x8');
+  ok((await pg.locator('.bcard').first().innerText()).indexOf('6 ألعاب') >= 0, 'count pill says 6 games on 8x8');
+  ok((await pg.locator('.bcard[data-board=h]').innerText()).indexOf('5 ألعاب') >= 0, 'count pill says 5 games on 4x8');
   for (const b of ['x', 'c4', 'p4']) ok((await pg.locator('.bcard[data-board=' + b + ']').innerText()).indexOf('2 ألعاب') >= 0, 'count pill says 2 games on ' + b);
   const wide = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   ok(!wide, 'no sideways scroll at phone width');

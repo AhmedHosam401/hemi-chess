@@ -27,7 +27,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   await A.click('#bnav [data-tab=modes]'); await A.click('[data-act=mview][data-k=board]');
   const games = await A.$$eval('.bcard', e => e.map(x => x.getAttribute('data-board') + ':' + [...x.querySelectorAll('.bgame')].map(g => g.getAttribute('data-g')).join('+')));
   console.log(games.join(' | '));
-  ok(games[0] === 'f:duo+alli+hb+cc+cc4' && games[1] === 'h:duo+hb+cc+cc4', 'Cards 4 players is listed on 8x8 and 4x8');
+  ok(games[0] === 'f:duo+alli+hb+cc+cc4+race' && games[1] === 'h:duo+hb+cc+cc4+race', 'Cards 4 players is listed on 8x8 and 4x8');
   const nm = await A.locator('.bcard[data-board=f] .bgame[data-g=cc4] b').innerText();
   ok(/4/.test(nm), 'the 4-player row says 4 players: ' + nm);
   await A.click('.bcard[data-board=f] .bgame[data-g=cc4]'); await A.waitForSelector('.seg.ccpl');

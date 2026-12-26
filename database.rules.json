@@ -756,6 +756,45 @@
           }
         }
       },
+      "race": {
+        "$code": {
+          ".read": true,
+          ".write": true,
+          "v": { ".validate": "newData.isNumber()" },
+          "created": { ".validate": "newData.isNumber()" },
+          "host": { ".validate": "newData.isString() && newData.val().length <= 40 && (!data.exists() || data.val() == newData.val())" },
+          "n": { ".validate": "!data.parent().child('st').exists() && (newData.val() == 2 || newData.val() == 3 || newData.val() == 4)" },
+          "md": { ".validate": "!data.parent().child('st').exists() && (newData.val() == 'n' || newData.val() == 't')" },
+          "val": { ".validate": "!data.parent().child('st').exists() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 60" },
+          "bd": { ".validate": "!data.parent().child('st').exists() && (newData.val() == 'h' || newData.val() == 'f')" },
+          "set": { ".validate": "!data.exists() && newData.isString() && newData.val().length <= 60000" },
+          "st": { ".validate": "!data.exists() && newData.isNumber() && newData.val() <= now" },
+          "p": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['id','name']) && (data.exists() || !data.parent().parent().child('st').exists()) && (!data.exists() || data.child('id').val() == newData.child('id').val()) && (data.exists() || !newData.child('id').val().beginsWith('u:') || (auth != null && root.child('halfchess/owners/' + newData.child('id').val().replace('u:', '')).val() == auth.uid))",
+              "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "$other": { ".validate": false }
+            }
+          },
+          "r": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length <= 400 && newData.val().matches(/^[01]*$/) && (!data.exists() || newData.val().beginsWith(data.val()))" }
+          },
+          "t": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= 0" }
+          },
+          "done": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true" }
+          },
+          "out": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.val() == true" }
+          },
+          "seen": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isNumber()" }
+          },
+          "$other": { ".validate": false }
+        }
+      },
       "cc": {
         "$code": {
           ".read": true,

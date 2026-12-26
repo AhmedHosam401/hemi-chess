@@ -147,6 +147,29 @@ async function expect(label, p, shouldPass) {
     await expect(g + ': an answer with no open offer is refused', A.ref(H + g + '/DW3/dw/ok/1').set(true), false);
   }
 
+  /* puzzle race: a friendly room; seats, the start and the results are protected */
+  const RC = H + 'race/12345', race = { v: 1, created: Date.now(), host: 'gGUEST', n: 3, md: 'n', val: 5, bd: 'h', p: { 0: { id: 'gGUEST', name: 'Guest' } } };
+  await expect('race: a guest can open one', G.ref(RC).set(race), true);
+  await expect('race: anyone can read it', G.ref(RC).get(), true);
+  await expect('race: a guest cannot sit down as an account', G.ref(RC + '/p/1').set({ id: 'u:alice', name: 'Alice' }), false);
+  await expect('race: an account can sit down as itself', B.ref(RC + '/p/1').set({ id: 'u:bob', name: 'Bob' }), true);
+  await expect('race: a taken seat cannot be taken over', G.ref(RC + '/p/1').set({ id: 'gOTHER', name: 'Other' }), false);
+  await expect('race: there is no fifth seat', G.ref(RC + '/p/4').set({ id: 'gFIVE', name: 'Five' }), false);
+  await expect('race: the settings change before the start', G.ref(RC).update({ val: 10 }), true);
+  await expect('race: the start', G.ref(RC).update({ set: '[]', st: T }), true);
+  await expect('race: settings are locked after the start', G.ref(RC).update({ val: 5 }), false);
+  await expect('race: the puzzles cannot be swapped', G.ref(RC + '/set').set('[1]'), false);
+  await expect('race: nobody sits down after the start', G.ref(RC + '/p/2').set({ id: 'gLATE', name: 'Late' }), false);
+  await expect('race: a result grows', G.ref(RC + '/r/0').set('1'), true);
+  await expect('race: a result grows again', G.ref(RC + '/r/0').set('10'), true);
+  await expect('race: a result cannot be rewritten', G.ref(RC + '/r/0').set('11'), false);
+  await expect('race: a result is only right and wrong marks', G.ref(RC + '/r/1').set('x'), false);
+  await expect('race: finishing', G.ref(RC).update({ 'done/0': true, 't/0': 4200 }), true);
+  await expect('race: a heartbeat', G.ref(RC + '/seen/0').set(T), true);
+  await expect('race: a player who left is marked', B.ref(RC + '/out/0').set(true), true);
+  await expect('race: nothing else can be stored there', G.ref(RC + '/junk').set(1), false);
+  await expect('race: the room can be closed', G.ref(RC).remove(), true);
+
   /* guests still play */
   await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
   await expect('a guest can join the matching queue', G.ref(H + 'queue/Q1').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, c: 1 }), true);
