@@ -170,6 +170,51 @@ async function expect(label, p, shouldPass) {
   await expect('race: nothing else can be stored there', G.ref(RC + '/junk').set(1), false);
   await expect('race: the room can be closed', G.ref(RC).remove(), true);
 
+  /* tournaments: accounts only; the organiser runs it, players write their own entry and their own matches */
+  const TO = H + 'tour/55555', Aa = A.ref(TO), Ba = B.ref(TO);
+  await env.withSecurityRulesDisabled(async ctx => { await ctx.database().ref(H + 'owners/carl').set('UC'); await ctx.database().ref(H + 'uids/UC').set('carl'); });
+  const tour = { v: 1, created: Date.now(), host: 'alice', name: 'Cup', bd: 'h', rated: true, tc: { base: 180, inc: 2 }, fmt: 'rr', days: 0, semi: false, exp: 3, state: 'wait', p: { alice: { n: 'Alice', at: 1, r: 1200, d: 5 } } };
+  await expect('tour: a guest cannot open one', G.ref(TO).set(tour), false);
+  await expect('tour: nobody opens one in another name', B.ref(TO).set(tour), false);
+  await expect('tour: an account opens one', Aa.set(tour), true);
+  await expect('tour: anyone with the code can read it', G.ref(TO).get(), true);
+  await expect('tour: a guest cannot sit in it', G.ref(TO + '/p/guest').set({ n: 'G', at: 2 }), false);
+  await expect('tour: a player cannot add somebody else', Ba.child('p/carl').set({ n: 'Carl', at: 2 }), false);
+  await expect('tour: a player joins as himself', Ba.child('p/bob').set({ n: 'Bob', at: 2, r: 1200, d: 9 }), true);
+  await expect('tour: the third joins', C.ref(TO + '/p/carl').set({ n: 'Carl', at: 3, r: 1200, d: 1 }), true);
+  await expect('tour: a player is seen as himself only', Ba.child('seen/bob').set(T), true);
+  await expect('tour: not as somebody else', Ba.child('seen/alice').set(T), false);
+  await expect('tour: only the organiser starts it', Ba.child('state').set('run'), false);
+  await expect('tour: only the organiser changes the format', Ba.child('fmt').set('ko'), false);
+  await expect('tour: the organiser starts it', Aa.update({ state: 'run', st: T, seed: 'alice,bob,carl', m: { R1_1: { r: 1, s: 'rr', o: 1, a: 'alice', b: 'bob', g: '' }, R2_1: { r: 2, s: 'rr', o: 1, a: 'bob', b: 'carl', g: '' }, R3_1: { r: 3, s: 'rr', o: 1, a: 'carl', b: 'alice', g: '' } } }), true);
+  await expect('tour: nobody joins after the start', D.ref(TO + '/p/dina').set({ n: 'Dina', at: 4 }), false);
+  await expect('tour: a player cannot leave the list after the start', Ba.child('p/bob').remove(), false);
+  await expect('tour: a player opens the room of his match', Ba.child('m/R1_1/room').set('23456'), true);
+  await expect('tour: the room is set once', Aa.child('m/R1_1/room').set('65432'), false);
+  await expect('tour: not the room of a match between others', Ba.child('m/R3_1/room').set('33333'), false);
+  await expect('tour: a player writes the result of his game', Ba.child('m/R1_1').update({ res: '0-1', why: 'resign', src: 'game', by: 'bob', at: T }), true);
+  await expect('tour: it cannot be turned round', Ba.child('m/R1_1').update({ res: '1-0', by: 'bob' }), false);
+  await expect('tour: a player cannot decide like the organiser', Ba.child('m/R2_1').update({ res: '1-0', why: 'owner', src: 'owner', by: 'bob', at: T }), false);
+  await expect('tour: nor give nobody a point', Ba.child('m/R2_1').update({ res: '0-0', why: 'say', src: 'say', by: 'bob', at: T }), false);
+  await expect('tour: a recorded result', Ba.child('m/R2_1').update({ res: '1-0', why: 'say', src: 'say', by: 'bob', at: T }), true);
+  await expect('tour: not confirmed by the one who recorded it', Ba.child('m/R2_1/ok').set(true), false);
+  await expect('tour: the opponent confirms it', C.ref(TO + '/m/R2_1/ok').set(true), true);
+  await expect('tour: a confirmed result stays', Ba.child('m/R2_1').update({ res: '0-1', by: 'bob' }), false);
+  await expect('tour: the organiser may decide', Aa.child('m/R2_1').update({ res: '0-0', why: 'owner', src: 'owner', by: 'alice', ok: null, at: T }), true);
+  await expect('tour: a player adds the next match', Ba.child('m/F').set({ r: 4, s: 'final', o: 1, a: 'alice', b: 'bob', g: '' }), true);
+  await expect('tour: a match cannot be removed', Ba.child('m/F').remove(), false);
+  await expect('tour: the log takes a new line', Ba.child('log/x1').set({ t: T, k: 'out', by: 'bob', a: 'bob' }), true);
+  await expect('tour: and never changes it', Ba.child('log/x1').set({ t: T, k: 'win', by: 'bob' }), false);
+  await expect('tour: a player withdraws', Ba.child('p/bob/out').set(true), true);
+  await expect('tour: the rating mark is his own', C.ref(TO + '/p/carl/rd').set(true), true);
+  await expect('tour: not somebody else\'s', C.ref(TO + '/p/alice/rd').set(true), false);
+  await expect('tour: a player marks the end', Ba.update({ state: 'done', fin: T }), true);
+  await expect('tour: it cannot be reopened by a player', Ba.child('state').set('run'), false);
+  await expect('tour: the list of my tournaments is mine', A.ref(H + 'tourmine/alice/55555').set({ at: T }), true);
+  await expect('tour: nobody writes into another list', B.ref(H + 'tourmine/alice/55555').set({ at: T }), false);
+  await expect('tour: a game is marked with its tournament', A.ref(H + 'rooms/ABCD2/tn').set('55555/R1_1'), true);
+  await expect('tour: once', B.ref(H + 'rooms/ABCD2/tn').set('99999/R1_1'), false);
+
   /* guests still play */
   await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
   await expect('a guest can join the matching queue', G.ref(H + 'queue/Q1').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, c: 1 }), true);

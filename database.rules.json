@@ -10,6 +10,9 @@
           "v": {
             ".validate": "newData.isNumber()"
           },
+          "tn": {
+            ".validate": "!data.exists() && newData.isString() && newData.val().length <= 24"
+          },
           "created": {
             ".validate": "newData.isNumber()"
           },
@@ -749,6 +752,215 @@
             },
             "mr": {
               ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "tour": {
+        "$code": {
+          ".read": true,
+          ".write": "auth != null && root.child('halfchess/uids/' + auth.uid).exists() && ((!data.exists() && newData.child('host').val() == root.child('halfchess/uids/' + auth.uid).val()) || data.child('host').val() == root.child('halfchess/uids/' + auth.uid).val())",
+          ".validate": "newData.hasChildren(['v','created','host','name','bd','fmt','state','p'])",
+          "v": {
+            ".validate": "newData.isNumber()"
+          },
+          "created": {
+            ".validate": "newData.isNumber()"
+          },
+          "host": {
+            ".validate": "newData.isString() && newData.val().length <= 40 && (!data.exists() || data.val() == newData.val())"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "bd": {
+            ".validate": "newData.val() == 'h' || newData.val() == 'f'"
+          },
+          "tc": {
+            "base": {
+              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 14400"
+            },
+            "inc": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "rated": {
+            ".validate": "newData.isBoolean()"
+          },
+          "fmt": {
+            ".validate": "newData.val() == 'rr' || newData.val() == 'drr' || newData.val() == 'groups' || newData.val() == 'ko'"
+          },
+          "days": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30"
+          },
+          "semi": {
+            ".validate": "newData.isBoolean()"
+          },
+          "exp": {
+            ".validate": "newData.isNumber()"
+          },
+          "state": {
+            ".write": "auth != null && data.parent().child('p/' + root.child('halfchess/uids/' + auth.uid).val()).exists() && data.val() == 'run' && (newData.val() == 'done' || newData.val() == 'closed')",
+            ".validate": "newData.val() == 'wait' || newData.val() == 'run' || newData.val() == 'done' || newData.val() == 'cancel' || newData.val() == 'closed'"
+          },
+          "go": {
+            ".validate": "newData.isNumber()"
+          },
+          "st": {
+            ".validate": "newData.isNumber()"
+          },
+          "fin": {
+            ".write": "auth != null && data.parent().child('p/' + root.child('halfchess/uids/' + auth.uid).val()).exists() && !data.exists()",
+            ".validate": "newData.isNumber()"
+          },
+          "seed": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "p": {
+            "$key": {
+              ".write": "auth != null && $key == root.child('halfchess/uids/' + auth.uid).val() && data.parent().parent().exists() && ((data.exists() && newData.exists()) || data.parent().parent().child('state').val() == 'wait')",
+              ".validate": "newData.hasChildren(['n','at'])",
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "r": {
+                ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 4000"
+              },
+              "d": {
+                ".validate": "newData.isNumber()"
+              },
+              "out": {
+                ".validate": "newData.val() == true"
+              },
+              "rd": {
+                ".validate": "newData.val() == true"
+              },
+              "from": {
+                ".validate": "newData.isNumber()"
+              },
+              "to": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "seen": {
+            "$key": {
+              ".write": "auth != null && $key == root.child('halfchess/uids/' + auth.uid).val() && data.parent().parent().child('p/' + $key).exists()",
+              ".validate": "newData.isNumber()"
+            }
+          },
+          "m": {
+            "$mid": {
+              ".write": "auth != null && data.parent().parent().child('p/' + root.child('halfchess/uids/' + auth.uid).val()).exists() && data.parent().parent().child('state').val() == 'run' && newData.exists() && (!data.exists() || data.child('a').val() == root.child('halfchess/uids/' + auth.uid).val() || data.child('b').val() == root.child('halfchess/uids/' + auth.uid).val())",
+              ".validate": "newData.hasChildren(['r','s','o','a']) && (!data.child('room').exists() || newData.child('room').exists()) && (!data.child('res').exists() || newData.child('res').exists())",
+              "r": {
+                ".validate": "newData.isNumber()"
+              },
+              "o": {
+                ".validate": "newData.isNumber()"
+              },
+              "g": {
+                ".validate": "newData.isString() && newData.val().length <= 2"
+              },
+              "s": {
+                ".validate": "newData.isString() && newData.val().length <= 6"
+              },
+              "of": {
+                ".validate": "newData.isString() && newData.val().length <= 12"
+              },
+              "a": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "b": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "dl": {
+                ".validate": "newData.isNumber()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "room": {
+                ".validate": "newData.isString() && newData.val().length <= 8 && (!data.exists() || data.val() == newData.val())"
+              },
+              "res": {
+                ".validate": "(newData.val() == '1-0' || newData.val() == '0-1' || newData.val() == '1/2-1/2' || (newData.val() == '0-0' && root.child('halfchess/tour/' + $code + '/host').val() == root.child('halfchess/uids/' + auth.uid).val())) && (!data.exists() || data.val() == newData.val() || root.child('halfchess/tour/' + $code + '/host').val() == root.child('halfchess/uids/' + auth.uid).val() || (data.parent().child('src').val() == 'say' && !data.parent().child('ok').exists()))"
+              },
+              "why": {
+                ".validate": "newData.isString() && newData.val().length <= 12"
+              },
+              "src": {
+                ".validate": "newData.val() == 'game' || newData.val() == 'say' || (newData.val() == 'owner' && root.child('halfchess/tour/' + $code + '/host').val() == root.child('halfchess/uids/' + auth.uid).val())"
+              },
+              "by": {
+                ".validate": "newData.val() == root.child('halfchess/uids/' + auth.uid).val()"
+              },
+              "ok": {
+                ".validate": "newData.val() == true && data.parent().child('by').val() != root.child('halfchess/uids/' + auth.uid).val()"
+              },
+              "no": {
+                ".validate": "newData.val() == true"
+              },
+              "ext": {
+                ".validate": "newData.val() == true && root.child('halfchess/tour/' + $code + '/host').val() == root.child('halfchess/uids/' + auth.uid).val()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "log": {
+            "$id": {
+              ".write": "auth != null && data.parent().parent().child('p/' + root.child('halfchess/uids/' + auth.uid).val()).exists() && !data.exists()",
+              ".validate": "newData.hasChildren(['t','k'])",
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "k": {
+                ".validate": "newData.isString() && newData.val().length <= 8"
+              },
+              "a": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "b": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "x": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "by": {
+                ".validate": "newData.val() == root.child('halfchess/uids/' + auth.uid).val()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "tourmine": {
+        "$key": {
+          ".read": true,
+          ".write": "auth != null && root.child('halfchess/owners/' + $key).val() == auth.uid",
+          "$code": {
+            ".validate": "newData.hasChildren(['at'])",
+            "at": {
+              ".validate": "newData.isNumber()"
             },
             "$other": {
               ".validate": false
