@@ -811,6 +811,12 @@
           "exp": {
             ".validate": "newData.isNumber()"
           },
+          "tb": {
+            ".validate": "newData.val() == 's' || newData.val() == 'a' || newData.val() == 'c'"
+          },
+          "tbx": {
+            ".validate": "newData.val() == 's'"
+          },
           "state": {
             ".write": "auth != null && data.parent().child('p/' + root.child('halfchess/uids/' + auth.uid).val()).exists() && data.val() == 'run' && (newData.val() == 'done' || newData.val() == 'closed')",
             ".validate": "newData.val() == 'wait' || newData.val() == 'run' || newData.val() == 'done' || newData.val() == 'cancel' || newData.val() == 'closed'"
@@ -849,6 +855,9 @@
               },
               "rd": {
                 ".validate": "newData.val() == true"
+              },
+              "tbc": {
+                ".validate": "newData.val() == 's' || newData.val() == 'a'"
               },
               "from": {
                 ".validate": "newData.isNumber()"

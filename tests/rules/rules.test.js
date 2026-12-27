@@ -186,6 +186,9 @@ async function expect(label, p, shouldPass) {
   await expect('tour: not as somebody else', Ba.child('seen/alice').set(T), false);
   await expect('tour: only the organiser starts it', Ba.child('state').set('run'), false);
   await expect('tour: only the organiser changes the format', Ba.child('fmt').set('ko'), false);
+  await expect('tour: the organiser chooses how a tie for first is settled', Aa.child('tb').set('c'), true);
+  await expect('tour: not a player', Ba.child('tb').set('a'), false);
+  await expect('tour: nor an unknown way', Aa.child('tb').set('lot'), false);
   await expect('tour: the organiser starts it', Aa.update({ state: 'run', st: T, seed: 'alice,bob,carl', m: { R1_1: { r: 1, s: 'rr', o: 1, a: 'alice', b: 'bob', g: '' }, R2_1: { r: 2, s: 'rr', o: 1, a: 'bob', b: 'carl', g: '' }, R3_1: { r: 3, s: 'rr', o: 1, a: 'carl', b: 'alice', g: '' } } }), true);
   await expect('tour: nobody joins after the start', D.ref(TO + '/p/dina').set({ n: 'Dina', at: 4 }), false);
   await expect('tour: a player cannot leave the list after the start', Ba.child('p/bob').remove(), false);
@@ -208,6 +211,13 @@ async function expect(label, p, shouldPass) {
   await expect('tour: a player withdraws', Ba.child('p/bob/out').set(true), true);
   await expect('tour: the rating mark is his own', C.ref(TO + '/p/carl/rd').set(true), true);
   await expect('tour: not somebody else\'s', C.ref(TO + '/p/alice/rd').set(true), false);
+  await expect('tour: a player says armageddon for himself', Ba.child('p/bob/tbc').set('a'), true);
+  await expect('tour: or shared', C.ref(TO + '/p/carl/tbc').set('s'), true);
+  await expect('tour: not for somebody else', C.ref(TO + '/p/alice/tbc').set('a'), false);
+  await expect('tour: nothing but the two answers', Ba.child('p/bob/tbc').set('x'), false);
+  await expect('tour: only the organiser makes it shared for both', Ba.child('tbx').set('s'), false);
+  await expect('tour: the organiser makes it shared', Aa.child('tbx').set('s'), true);
+  await expect('tour: a player adds the armageddon game', Ba.child('m/ARM').set({ r: 5, s: 'arm', o: 1, a: 'bob', b: 'alice', g: '' }), true);
   await expect('tour: a player marks the end', Ba.update({ state: 'done', fin: T }), true);
   await expect('tour: it cannot be reopened by a player', Ba.child('state').set('run'), false);
   await expect('tour: the list of my tournaments is mine', A.ref(H + 'tourmine/alice/55555').set({ at: T }), true);
