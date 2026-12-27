@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   };
 
   await p.click('[data-tab=learn]');
-  chk(await p.$$eval('#home .lrow', x => x.map(e => e.dataset.act).join(',')) === 'go-op,go-tr', 'learn rows');
+  chk(await p.$$eval('#home .lrnbig', x => x.map(e => e.dataset.act).join(',')) === 'go-op,go-tr', 'learn cards');
   await p.screenshot({ path: SHOTS + 'learn.png' });
 
   /* openings */
