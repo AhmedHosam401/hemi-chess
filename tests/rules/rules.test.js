@@ -217,6 +217,12 @@ async function expect(label, p, shouldPass) {
 
   /* guests still play */
   await expect('a guest can open an online room', G.ref(H + 'rooms/GUEST2').set({ created: Date.now(), v: 1 }), true);
+  const rq = { n: 'Guest', i: 'g123', t: 1, t0: 1, bd: 'h', fr: 1, tc: { base: 0, inc: 0 }, np: 2, md: 'n', val: 10 };
+  await expect('race search: a listing with its settings', G.ref(H + 'mq/race/11111').set(rq), true);
+  await expect('race search: the free seats can be updated', G.ref(H + 'mq/race/11111').update({ t: 2, fr: 0 }), true);
+  await expect('race search: an unknown race type is refused', G.ref(H + 'mq/race/22222').set(Object.assign({}, rq, { md: 'x' })), false);
+  await expect('race search: race fields are not for other modes', G.ref(H + 'mq/duo/22222').set(Object.assign({}, rq, { np: 4 })), false);
+  await expect('two players is only for the race', G.ref(H + 'mq/duo/33333').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, bd: 'h', fr: 1, tc: { base: 600, inc: 0 }, np: 2, mr: 1 }), false);
   await expect('a guest can join the matching queue', G.ref(H + 'queue/Q1').set({ n: 'Guest', i: 'g123', t: 1, t0: 1, c: 1 }), true);
 
   await env.cleanup();

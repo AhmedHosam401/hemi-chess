@@ -717,7 +717,7 @@
           ".read": true,
           "$code": {
             ".write": true,
-            ".validate": "($m == 'duo' || $m == 'quad' || $m == 'cc') && newData.hasChildren(['n','i','t','t0','bd','fr','tc'])",
+            ".validate": "($m == 'duo' || $m == 'quad' || $m == 'cc' || $m == 'race') && newData.hasChildren(['n','i','t','t0','bd','fr','tc'])",
             "n": {
               ".validate": "newData.isString() && newData.val().length <= 20"
             },
@@ -748,7 +748,13 @@
               }
             },
             "np": {
-              ".validate": "newData.val() == 3 || newData.val() == 4"
+              ".validate": "newData.val() == 3 || newData.val() == 4 || ($m == 'race' && newData.val() == 2)"
+            },
+            "md": {
+              ".validate": "$m == 'race' && (newData.val() == 'n' || newData.val() == 't')"
+            },
+            "val": {
+              ".validate": "$m == 'race' && newData.isNumber() && newData.val() >= 1 && newData.val() <= 60"
             },
             "mr": {
               ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
