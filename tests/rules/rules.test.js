@@ -217,7 +217,10 @@ async function expect(label, p, shouldPass) {
   await expect('tour: nothing but the two answers', Ba.child('p/bob/tbc').set('x'), false);
   await expect('tour: only the organiser makes it shared for both', Ba.child('tbx').set('s'), false);
   await expect('tour: the organiser makes it shared', Aa.child('tbx').set('s'), true);
-  await expect('tour: a player adds the armageddon game', Ba.child('m/ARM').set({ r: 5, s: 'arm', o: 1, a: 'bob', b: 'alice', g: '' }), true);
+  await expect('tour: a player writes his armageddon time', Ba.child('p/bob/tbb').set(105), true);
+  await expect('tour: a time under half a minute', Ba.child('p/bob/tbb').set(10), false);
+  await expect('tour: not somebody else\'s time', Ba.child('p/alice/tbb').set(100), false);
+  await expect('tour: a player adds the armageddon game', Ba.child('m/ARM').set({ r: 5, s: 'arm', o: 1, a: 'bob', b: 'alice', g: '', bb: 105 }), true);
   await expect('tour: a player marks the end', Ba.update({ state: 'done', fin: T }), true);
   await expect('tour: it cannot be reopened by a player', Ba.child('state').set('run'), false);
   await expect('tour: the list of my tournaments is mine', A.ref(H + 'tourmine/alice/55555').set({ at: T }), true);

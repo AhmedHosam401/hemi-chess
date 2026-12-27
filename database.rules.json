@@ -859,6 +859,9 @@
               "tbc": {
                 ".validate": "newData.val() == 's' || newData.val() == 'a'"
               },
+              "tbb": {
+                ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 14400"
+              },
               "from": {
                 ".validate": "newData.isNumber()"
               },
@@ -927,6 +930,9 @@
               },
               "no": {
                 ".validate": "newData.val() == true"
+              },
+              "bb": {
+                ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 14400"
               },
               "ext": {
                 ".validate": "newData.val() == true && root.child('halfchess/tour/' + $code + '/host').val() == root.child('halfchess/uids/' + auth.uid).val()"
