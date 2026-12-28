@@ -30,6 +30,8 @@ async function expect(label, p, shouldPass) {
       await db.ref(H + 'rooms/EFGH3').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
       await db.ref(H + 'rooms/EFGH4').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
       await db.ref(H + 'rooms/EFGH5').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
+      await db.ref(H + 'rooms/EFGH6').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
+      await db.ref(H + 'rooms/EFGH7').set({ created: 1, bd: 'h', mv: 'e2e4e7e5g1f3', w: { id: 'u:alice', name: 'Alice' }, b: { id: 'u:bob', name: 'Bob' }, res: { r: '1-0', why: 'mate' } });
       await db.ref(H + 'invites/bob/alice').set({ code: 'ABCD2', name: 'Alice', ts: 1 });
     });
   };
