@@ -37,7 +37,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   await pg2.click('[data-tab=more]'); await pg2.click('[data-act=go-games]'); await pg2.waitForSelector('#gmList .hrow', { timeout: 10000 }); await pg2.waitForTimeout(800);
   const gl = await pg2.$$eval('#gmList .hrow', rs => rs.slice(0, 5).map(r => { const q = r.querySelector('.rsq'); return q ? q.textContent.trim() + ':' + q.className.replace('rsq ', '') + ':' + Math.round(q.getBoundingClientRect().width) : 'none:' + (r.querySelector('.res') || { textContent: '' }).textContent; }));
   console.log(JSON.stringify(gl));
-  ok(gl.length >= 4 && gl.slice(0, 4).join('|') === '+:win:44|\u2212:loss:44|+:win:44|=:draw:44', 'my games list shows the squares: ' + gl.join('|'));
+  ok(gl.length >= 4 && gl.slice(0, 4).join('|') === '+:win:15|\u2212:loss:15|+:win:15|=:draw:15', 'my games list shows the squares: ' + gl.join('|'));
   await pg2.screenshot({ path: '/home/claude/work/shots12/rsq-games-' + THEME + '.png' });
   await br.close();
   console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

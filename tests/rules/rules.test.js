@@ -89,6 +89,12 @@ async function expect(label, p, shouldPass) {
   await expect('an online game can carry my rating change', A.ref(H + 'archive/alice/EFGH3').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, o: 'bob', d: -7 }), true);
   await expect('the rating change must be a number', A.ref(H + 'archive/alice/EFGH4').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, o: 'bob', d: '+8' }), false);
   await expect('the rating change cannot be absurdly large', A.ref(H + 'archive/alice/EFGH5').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, o: 'bob', d: 900 }), false);
+  await expect('an online game can carry the other player\'s rating', A.ref(H + 'archive/alice/EFGH6').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, o: 'bob', or: 1250 }), true);
+  await expect('the other player\'s rating must be a sensible number', A.ref(H + 'archive/alice/EFGH7').set({ ts: 1, k: 'on', w: 'Alice', b: 'Bob', r: '1-0', why: 'mate', mv: 'e2e4e7e5g1f3', c: 1, o: 'bob', or: 99999 }), false);
+  await expect('I can keep the accuracy of a game I reviewed', A.ref(H + 'accu/alice/ABCD2').set({ w: 81.4, b: 66 }), true);
+  await expect('another account cannot write my accuracy', B.ref(H + 'accu/alice/ABCD2').set({ w: 1, b: 1 }), false);
+  await expect('an accuracy is a number from 0 to 100', A.ref(H + 'accu/alice/ABCD3').set({ w: 120, b: 66 }), false);
+  await expect('nothing else goes with the accuracy', A.ref(H + 'accu/alice/ABCD4').set({ w: 80, b: 66, x: 1 }), false);
 
   /* claiming a name */
   const signup = (db, key, uid) => db.ref('halfchess').update({ ['users/' + key]: { name: key, created: 1, uid, stats: { w: 0, l: 0, d: 0 } }, ['owners/' + key]: uid, ['uids/' + uid]: key });

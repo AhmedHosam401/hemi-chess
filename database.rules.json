@@ -282,6 +282,9 @@
             "o": {
               ".validate": "newData.isString() && newData.val().length <= 40"
             },
+            "or": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4000"
+            },
             "lv": {
               ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6"
             },
@@ -308,6 +311,24 @@
             },
             "wn": {
               ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 3"
+            }
+          }
+        }
+      },
+      "accu": {
+        "$u": {
+          ".read": true,
+          "$id": {
+            ".write": "auth != null && root.child('halfchess/owners/' + $u).val() == auth.uid",
+            ".validate": "newData.hasChildren(['w','b'])",
+            "w": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "b": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "$other": {
+              ".validate": false
             }
           }
         }

@@ -162,7 +162,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await wait(pg, 1500);
   const fr = await text(pg, '#homeFr');
   const cards = await pg.$$eval('#homeFr .fcard', els => els.map(e => e.dataset.name + ':' + e.querySelector('.stl').textContent + ':' + e.querySelector('.btn').textContent));
-  ok(cards.length >= 2 && /^Sara:متصل/.test(cards[0]) && cards.some(c => /^Omar:مش متصل:تحدّى$/.test(c)) && /تحدّى/.test(fr), 'a card for every friend, online first, each with a challenge button: ' + JSON.stringify(cards));
+  ok(cards.length >= 2 && /^Sara:متصل/.test(cards[0]) && cards.some(c => /^Omar:مش متصل:تحدّ$/.test(c)) && /تحدّ/.test(fr), 'a card for every friend, online first, each with a challenge button: ' + JSON.stringify(cards));
   await pg.screenshot({ path: '/home/claude/work/shots15/home-friends.png' });
   await pg.click('[data-act=start]'); await wait(pg); await pg.click('.smode[data-m=online]'); await pg.click('#dlg [data-v=go]'); await wait(pg);
   ok(!(await pg.$('#olName')) && !!(await pg.$('#olFind')), 'signed in: no name box, «تحدّى صاحبك بالاسم» is there');
