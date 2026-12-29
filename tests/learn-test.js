@@ -29,45 +29,142 @@ const { chromium } = require('playwright');
   await p.screenshot({ path: SHOTS + 'learn.png' });
 
   /* openings */
-  await p.click('#home [data-act=go-op]'); await p.waitForSelector('#lrnBox .lrow');
-  chk(await p.$$eval('#lrnBox .lrow', x => x.length) === 120, '120 families');
+  await p.click('#home [data-act=go-op]'); await p.waitForSelector('#lrnBox .opcard');
+  chk(await p.$$eval('#lrnBox .opcard', x => x.length) === 16, 'first page of cards');
+  chk(await p.$('#lrnDaily .opdaily') !== null && await p.$('#lrnDaily [data-act=lrn-daily]') === null, 'no workout yet');
   chk(await on() === 'learn', 'nav on learn');
+  await p.click('#home [data-act=lrn-more]'); await p.waitForTimeout(150);
+  chk(await p.$$eval('#lrnBox .opcard', x => x.length) === 32, 'show more');
+  const sides = await S(() => window.__hc.lrn.openings().then(f => Object.keys(f).map(n => f[n].start_fen.split(' ')[1])));
+  chk(sides.length === 120, '120 families');
+  await p.click('#home [data-act=lrn-side][data-k=b]'); await p.waitForTimeout(150);
+  chk(await p.$('#lrnBox [data-k="Sicilian Defense"]') !== null, 'sicilian is for black');
+  chk(await p.$('#lrnBox [data-k="Italian Game"]') === null, 'italian is not for black');
+  await p.click('#home [data-act=lrn-side][data-k=w]'); await p.waitForTimeout(150);
+  chk(await p.$('#lrnBox [data-k="Italian Game"]') !== null, 'italian is for white');
   await p.screenshot({ path: SHOTS + 'op-list.png' });
+  /* every line of every opening is legal and ends after at least one move of its owner */
+  const bad_lines = await S(() => window.__hc.lrn.both().then(a => { const f = a[0]; let lines = 0, empty = [], broken = []; Object.keys(f).forEach(n => { const l = f[n].rows.length ? window.__hc.lrn.lines(n) : []; if (!l.length) empty.push(n); lines += l.length; l.forEach(x => { if (!x.rows.length || x.key.split(' ').length !== x.rows.length) broken.push(n); }); }); return { lines, empty: empty.length, broken: broken.length }; }));
+  console.log('lines', JSON.stringify(bad_lines));
+  chk(bad_lines.lines > 500 && bad_lines.broken === 0 && bad_lines.empty < 30, 'lines built ' + JSON.stringify(bad_lines));
   await p.fill('.lrnq', 'sicilian def'); await p.waitForTimeout(100);
-  const n = await p.$$eval('#lrnBox .lrow', x => x.map(e => e.dataset.k));
+  const n = await p.$$eval('#lrnBox .opcard', x => x.map(e => e.dataset.k));
   chk(n.length >= 1 && n.includes('Sicilian Defense'), 'search ' + n);
   await p.click('#lrnBox [data-k="Sicilian Defense"]'); await p.waitForSelector('#lrnBox .lrncard');
   await p.waitForSelector('#lrnBox .lrncard .wdb');
-  await p.screenshot({ path: SHOTS + 'op-family.png' });
   chk(await htab() === 'opf' && await on() === 'learn', 'family page');
-  await p.click('#lrnBox [data-act=lrn-start]'); await p.waitForSelector('.lrnbn'); await p.waitForTimeout(500);
+  chk(await p.$$eval('#lrnBox .opunit', x => x.length) >= 2, 'sections');
+  await p.screenshot({ path: SHOTS + 'op-family.png' });
+  await p.click('#lrnBox [data-act=lrn-tab][data-k=var]'); await p.waitForTimeout(150);
+  chk(await p.$$eval('#lrnBox .opsec', x => x.length) >= 2, 'variations tab');
+  await p.click('#lrnBox [data-act=lrn-tab][data-k=traps]'); await p.waitForTimeout(150);
+  chk(await p.$$eval('#lrnBox [data-act=lrn-tr]', x => x.length) >= 1, 'traps of the opening');
+  await p.screenshot({ path: SHOTS + 'op-traps.png' });
+  await p.click('#lrnBox [data-act=lrn-tab][data-k=path]'); await p.waitForTimeout(150);
+  await p.click('#lrnBox [data-act=lrn-start]'); await p.waitForSelector('.lrnbn'); await p.waitForTimeout(1200);
   await p.screenshot({ path: SHOTS + 'op-lesson.png', fullPage: true });
-  let row = await S(() => { const l = window.__hc.S().pz.lrn; return window.__hc.lrn.openings().then(f => ({ i: l.i, r: f[l.fam].rows[l.i] })); });
-  chk(row.i === 0, 'first row');
+  const lesson = () => S(() => { const l = window.__hc.S().pz.lrn; return { t: l.t, li: l.li, stage: l.stage, moves: (l.rows || []).map(r => r.move), sides: (l.rows || []).map(r => r.side), fam: l.fam }; });
+  let line = await lesson();
+  chk(line.li === 0 && line.stage === 'learn', 'first line in learn stage');
+  chk(await S(() => window.__hc.S().flipped && window.__hc.S().humanColor === -1), 'black plays from below');
+  const at = () => S(() => window.__hc.S().game.moves.length);
+  const wrongFor = m => m === 'a7a6' ? 'h7h6' : 'a7a6';
+  const playLine = async (wrongFirst) => {
+    let did = false;
+    for (let guard = 0; guard < 40; guard++) {
+      await p.waitForFunction(() => !window.__hc.S().pz.busy);
+      const k = await at(); if (k >= line.moves.length) break;
+      if (line.sides[k] !== 'b') { await p.waitForTimeout(200); continue; }
+      if (wrongFirst && !did) {
+        did = true;
+        await click(wrongFor(line.moves[k])); await p.waitForTimeout(1100);
+        chk(await at() === k, 'wrong move taken back');
+        chk(await S(() => !!window.__hc.S().pz.hint), 'arrow after mistake');
+      }
+      await click(line.moves[k]); await p.waitForTimeout(350);
+    }
+  };
+  const playCards = async (wrongFirst, shot) => {
+    let did = false, n = 0;
+    for (let guard = 0; guard < 80; guard++) {
+      await p.waitForFunction(() => window.__hc.S().pz.fin || (!window.__hc.S().pz.busy && !window.__hc.S().pz.done));
+      if (await S(() => !!window.__hc.S().pz.fin)) return n;
+      const c = await S(() => window.__hc.S().pz.lrn.c);
+      if (shot && n === 0) await p.screenshot({ path: SHOTS + shot, fullPage: true });
+      if (wrongFirst && !did) { did = true; await click(wrongFor(c.u)); await p.waitForTimeout(1100); chk(await S(() => !!window.__hc.S().pz.hint), 'card arrow after mistake'); }
+      await click(c.u); n++; await p.waitForTimeout(1100);
+    }
+    return n;
+  };
   chk(await S(() => !!window.__hc.S().pz.hint), 'hint arrow shown');
-  const legalOther = row.r.side === 'w' ? 'a2a3' : 'a7a6';
-  await click(legalOther); await p.waitForTimeout(1100);
-  chk(await S(() => window.__hc.S().game.moves.length) === 0, 'wrong move taken back');
-  await click(row.r.move); await p.waitForTimeout(300);
-  chk((await banner()).includes('صح'), 'right ' + await banner());
-  await p.screenshot({ path: SHOTS + 'op-right.png', fullPage: true });
-  await p.click('#rail [data-act=lrn-test]'); await p.waitForTimeout(300);
-  chk(await S(() => !window.__hc.S().pz.hint), 'test mode hides arrow');
-  chk(!(await banner()).includes(row.r.move_san), 'test mode hides move');
-  await click(row.r.move); await p.waitForTimeout(300); chk((await banner()).includes('صح'), 'test right');
-  await p.click('#rail [data-act=lrn-next]'); await p.waitForTimeout(300);
-  chk(await S(() => window.__hc.S().pz.lrn.i) === 1, 'next position');
-  await p.click('#rail [data-act=lrn-test]'); await p.waitForTimeout(200);
-  await p.reload(); await p.waitForSelector('.lrnbn', { timeout: 8000 }).catch(() => {});
-  chk(await S(() => window.__hc.S() && window.__hc.S().pz.lrn.i) === 1, 'reload keeps lesson');
+  await playLine(true); await p.waitForTimeout(300);
+  chk((await banner()).includes('من غير أسهم'), 'learned ' + await banner());
+  await p.click('#rail [data-act=lrn-drill]'); await p.waitForTimeout(1200);
+  chk(await S(() => !window.__hc.S().pz.hint && window.__hc.S().pz.lrn.stage === 'drill'), 'drill hides arrows');
+  await playLine(false); await p.waitForTimeout(300);
+  chk((await banner()).includes('حفظت الخط'), 'line stored ' + await banner());
+  await p.screenshot({ path: SHOTS + 'op-learned.png', fullPage: true });
+  const rec = () => S(() => { const a = JSON.parse(localStorage.getItem('hc_opln'))['Sicilian Defense']; return Object.values(a).map(r => r.m); });
+  chk((await rec()).join() === '2', 'two points ' + await rec());
+  /* position cards of the new line */
+  await p.click('#rail [data-act=lrn-cards]'); await p.waitForTimeout(900);
+  chk((await lesson()).t === 'fc', 'cards');
+  await p.reload(); await p.waitForSelector('.lrnbn', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900);
+  chk((await lesson()).t === 'fc', 'reload keeps the cards');
+  const done = await playCards(true, 'op-card.png');
+  chk(done >= 3, 'cards played ' + done);
+  await p.screenshot({ path: SHOTS + 'op-cards-done.png', fullPage: true });
+  chk((await banner()).includes('خلصت البطاقات'), 'cards summary ' + await banner());
+  const buckets = await S(() => Object.values(JSON.parse(localStorage.getItem('hc_oppos'))).map(p => p.s).sort().join());
+  chk(/2|3/.test(buckets), 'buckets ' + buckets);
+  await p.click('#rail [data-act=lrn-after]'); await p.waitForTimeout(900);
+  chk((await lesson()).li === 1, 'next line after cards');
+  /* a run with a mistake offers to review it, then the line again */
+  line = await lesson();
+  if (line.stage === 'learn') { await playLine(false); await p.waitForTimeout(300); await p.click('#rail [data-act=lrn-drill]'); await p.waitForTimeout(1200); }
+  line = await lesson();
+  await playLine(true); await p.waitForTimeout(300);
+  chk((await banner()).includes('بغلطات'), 'mistakes noted ' + await banner());
+  await p.click('#rail [data-act=lrn-fix]'); await p.waitForTimeout(900);
+  chk(await playCards(false) >= 1, 'mistake cards');
+  await p.click('#rail [data-act=lrn-again]'); await p.waitForTimeout(1200);
+  line = await lesson(); chk(line.li === 1 && line.stage === 'drill', 'line replayed');
   await p.click('#gBack'); await p.waitForTimeout(300);
+  if (await p.$('#dlg[open]')) await p.click('#dlg .btn.danger');
   chk(await htab() === 'opf', 'home returns to family ' + await htab());
-  chk((await p.$eval('#lrnBox', e => e.innerText)).includes('1/25'), 'progress counted');
-  await p.click('#home .subback'); chk(await htab() === 'op', 'back to list');
+  await p.waitForSelector('#lrnBox .lrncard');
+  chk((await p.$eval('#lrnBox .lrncard', e => e.innerText)).includes('1/'), 'progress counted');
+  await p.screenshot({ path: SHOTS + 'op-family-done.png' });
+  /* the section test */
+  await p.click('#lrnBox [data-act=lrn-unittest]'); await p.waitForTimeout(900);
+  chk((await lesson()).t === 'fc', 'section test'); await playCards(false);
+  await p.click('#rail [data-act=lrn-leave]'); await p.waitForSelector('#lrnBox .lrncard');
+  chk(await p.$('#lrnBox [data-act=lrn-test]') !== null, 'family test offered');
+  /* after the waiting time the line is due: today's workout */
+  chk(await p.$('#lrnBox [data-act=lrn-due]') !== null, 'unfinished line is due');
+  await S(() => { const a = JSON.parse(localStorage.getItem('hc_opln')); Object.values(a).forEach(f => Object.values(f).forEach(r => r.t -= 3600e3)); localStorage.setItem('hc_opln', JSON.stringify(a)); const q = JSON.parse(localStorage.getItem('hc_oppos')); const k = Object.keys(q)[0]; q[k].s = 1; localStorage.setItem('hc_oppos', JSON.stringify(q)); });
+  await p.click('#home .subback'); await p.waitForSelector('#lrnDaily .opdaily');
+  chk(await p.$('#lrnDaily [data-act=lrn-daily]') !== null, 'workout offered');
+  await p.click('#home [data-act=lrn-side][data-k=b]'); await p.waitForTimeout(200);
+  chk(await p.$('#lrnBox .opcard[data-k="Sicilian Defense"]') !== null && (await p.$eval('#lrnBox', e => e.innerText)).includes('بتتعلمها'), 'started openings listed first');
+  await p.screenshot({ path: SHOTS + 'op-daily.png' });
+  await p.click('#lrnDaily [data-act=lrn-daily]'); await p.waitForTimeout(1200);
+  for (let i = 0; i < 12; i++) {
+    const l = await S(() => window.__hc.S() && window.__hc.S().pz && window.__hc.S().pz.lrn && window.__hc.S().pz.lrn.t);
+    if (!l) break;
+    if (l === 'ln') { line = await lesson(); chk(line.stage === 'drill', 'workout hides arrows'); await playLine(false); await p.waitForTimeout(300); await p.click('#rail [data-act=lrn-sesnext]'); }
+    else { await playCards(false); await p.click('#rail [data-act=lrn-sesnext]'); }
+    await p.waitForTimeout(1200);
+  }
+  await p.waitForSelector('#lrnDaily .opsum', { timeout: 5000 }).catch(() => {});
+  chk(await htab() === 'op' && await p.$('#lrnDaily .opsum') !== null, 'workout summary');
+  await p.click('#home [data-act=lrn-side][data-k=w]'); await p.waitForTimeout(200);
+  chk((await rec()).some(m => m >= 3), 'points rise after the wait ' + await rec());
+  await p.screenshot({ path: SHOTS + 'op-summary.png' });
   await p.goBack(); await p.waitForTimeout(200); chk(await htab() === 'learn', 'system back to learn ' + await htab());
-  await p.click('#home [data-act=go-op]'); await p.waitForSelector('#lrnBox .lrow');
+  await p.click('#home [data-act=go-op]'); await p.waitForSelector('#lrnBox .opcard');
   await p.fill('.lrnq', 'anderssen'); await p.click('#lrnBox [data-k="Anderssen\'s Opening"]'); await p.waitForSelector('#lrnBox .lrncard');
-  chk(await p.$('#lrnBox [data-act=lrn-start]') === null && (await p.$eval('#lrnBox', e => e.innerText)).includes('مفيش مواضع'), 'empty family');
+  chk(await p.$('#lrnBox [data-act=lrn-start]') === null && (await p.$eval('#lrnBox', e => e.innerText)).includes('مفيش خطوط'), 'empty family');
   await p.screenshot({ path: SHOTS + 'op-empty.png' });
   await p.click('#lrnBox [data-act=lrn-board]'); await p.waitForTimeout(600);
   chk((await p.$eval('#opline', e => e.innerText)).includes("Anderssen"), 'name on analysis board');
