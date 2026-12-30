@@ -38,7 +38,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await pg.evaluate(() => { const D = window.__hc.duo(); window.__hc.duoFns.duoTry(D, 'a7a6'); });
   await settle(); ok(await marks() === 0, 'Duo: side line, second tried move -> no end marks: ' + await marks());
   // back to the game, then a side line that really ends in mate (g4, Qh4#)
-  await pg.evaluate(() => { const D = window.__hc.duo(); const b = document.querySelector('[data-d=varback]'); if (b) b.click(); });
+  await pg.evaluate(() => { const D = window.__hc.duo(); const b = document.querySelector('[data-d=dundo]'); if (b) b.click(); });
   await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => !window.__hc.duo().vr), 'Duo: back from the side line');
   await go(2); await settle();

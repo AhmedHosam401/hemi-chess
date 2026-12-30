@@ -15,9 +15,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   if (r.vr) {
     ok(!(await pg.$eval('#rail [data-act=undo]', e => e.disabled)), 'take back is on inside a side line');
     await pg.click('#rail [data-act=undo]'); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => { const S = window.__hc.S(); return !!S.vr && S.game.moves.length === S.vr.ply; }), 'one step back: still in the side line, at the fork');
-    await pg.click('#rail [data-act=undo]'); await pg.waitForTimeout(500);
-    ok(await pg.evaluate(() => !window.__hc.S().vr), 'then back to the game');
+    ok(await pg.evaluate(() => !window.__hc.S().vr), 'one take back returns to the game, where the line was left');
     ok(await pg.evaluate(() => window.__hc.S().game.moves.length) === 5, 'the game is untouched (5 moves)');
   } else ok(false, 'could not open a side line');
   await br.close(); console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

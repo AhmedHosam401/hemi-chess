@@ -66,6 +66,14 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await p2.fill('#raPass', 'secret1'); await p2.click('[data-v=go]');
   await p2.waitForFunction(() => !document.querySelector('#dlg').open, null, { timeout: 5000 }).catch(() => { });
   ok(await p2.evaluate(() => !document.querySelector('#dlg').open) && await p2.evaluate(() => !!JSON.parse(localStorage.getItem('hc_tok') || 'null')), 'the right password closes the dialog and stores the token');
+  /* 9) after a reload (an update) the sign-in comes back by itself: from the cookie, or from the second copy that is put back after the page starts */
+  await p2.evaluate(() => { localStorage.removeItem('hc_tok'); });
+  await p2.reload(); await p2.waitForSelector('#bnav [data-tab=modes]'); await p2.waitForTimeout(2600);
+  ok(await p2.evaluate(() => !document.querySelector('#dlg').open && window.__hc.acc.fb.forKey('alice')), 'a lost token is recovered after a reload without asking');
+  await p2.waitForTimeout(900);
+  await p2.evaluate(() => { localStorage.removeItem('hc_tok'); localStorage.removeItem('hc_acct'); document.cookie = 'hct=;max-age=0;path=/'; document.cookie = 'hcs=;max-age=0;path=/'; });
+  await p2.reload(); await p2.waitForSelector('#bnav [data-tab=modes]'); await p2.waitForTimeout(2600);
+  ok(await p2.evaluate(() => !document.querySelector('#dlg').open && window.__hc.acc.fb.forKey('alice') && !!localStorage.getItem('hc_acct')), 'storage and cookies wiped: the second copy brings the account and its sign-in back');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs[0] : ''));
   await br.close(); db.close && db.close();
   console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

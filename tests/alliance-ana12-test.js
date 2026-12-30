@@ -51,9 +51,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(await pg.evaluate(() => !!window.__hc.qx.D().vr), 'a tapped row opens a side line');
   ok(await pg.evaluate(() => !document.querySelector('[data-q=qa-undo]').disabled), 'take back enabled in the side line');
   await pg.click('[data-q=qa-undo]'); await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => { const D = window.__hc.qx.D(); return !!D.vr && D.game.entries.length === D.vr.idx; }), 'first take back removes the tried move (still on the side line)');
-  await pg.click('[data-q=qa-undo]'); await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => !window.__hc.qx.D().vr && document.querySelector('[data-q=qa-undo]').disabled), 'second take back returns to the game');
+  ok(await pg.evaluate(() => !window.__hc.qx.D().vr && document.querySelector('[data-q=qa-undo]').disabled), 'one take back returns to the game');
   ok(await pg.evaluate(() => !!document.querySelector('#qWrap.ana12')), 'still on the analysis screen after leaving the side line');
   // analysis off / on
   await pg.click('[data-q=qa-tog]'); await pg.waitForTimeout(300);

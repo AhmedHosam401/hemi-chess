@@ -39,8 +39,8 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   let pg = await make(360, 800);
   const home = await text(pg, '#home');
   ok(/لغز اليوم/.test(home) && /سلسلة يوم/.test(home), 'daily puzzle card with the app streak of day one');
-  ok(await pg.$$eval('#home .rtiles.home3 .rtile', els => els.map(e => e.getAttribute('data-cat') || e.getAttribute('data-act')).join()) === 'rank,bullet,blitz,rapid,classic', 'leaderboard box then four rating tiles: Bullet, Blitz, Rapid, Classic');
-  ok(await pg.$eval('#home .rtiles.home3', el => { const b = el.getBoundingClientRect(), seen = [...el.children].filter(c => { const r = c.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }); return seen.map(c => c.dataset.cat || c.dataset.act).join() === 'rank,bullet,blitz' && el.scrollWidth > el.clientWidth + 50 && document.documentElement.scrollWidth <= window.innerWidth; }), 'three are on screen, the rest are reached by swiping, the page itself does not scroll sideways');
+  ok(await pg.$$eval('#home .rtiles.home3 .rtile', els => els.map(e => e.getAttribute('data-cat') || e.getAttribute('data-act')).join()) === 'bullet,blitz,rapid,classic,rank', 'four rating tiles (Bullet, Blitz, Rapid, Classic) then the leaderboard box, last');
+  ok(await pg.$eval('#home .rtiles.home3', el => { const b = el.getBoundingClientRect(), seen = [...el.children].filter(c => { const r = c.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }); return seen.map(c => c.dataset.cat || c.dataset.act).join() === 'bullet,blitz,rapid' && el.scrollWidth > el.clientWidth + 50 && document.documentElement.scrollWidth <= window.innerWidth; }), 'three are on screen, the rest are reached by swiping, the page itself does not scroll sideways');
   ok(/سجّل دخول تشوف أصحابك المتصلين وتتحداهم/.test(home) && /دخول/.test(home), 'friends line asks to sign in');
   ok(/لسه مفيش مباريات أونلاين/.test(home), 'recent games: none yet');
   ok(!!(await pg.$('#home [data-act=anamenu]')) && !(await pg.$('#home [data-act=resumes]')), 'tools: analysis card, no resume card without saved games');

@@ -44,15 +44,15 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     ok(await pg.evaluate(() => document.querySelector('[data-d=dundo]').disabled), tag + ': take back disabled outside a side line');
     const bo = await R(pg, '#dBoard'), ev = await R(pg, '#dEval'), nav = await R(pg, '#dNav'), rail = await R(pg, '#dRail');
     if (f8) {
-      ok(Math.abs(bo.w - 328) <= 1, tag + ': board 328: ' + bo.w);
+      ok(Math.abs(bo.w - 318) <= 1, tag + ': board 318: ' + bo.w);
       ok(Math.abs(nav.w - 345) <= 1 && Math.abs(rail.w - 345) <= 1, tag + ': content 345: nav ' + nav.w + ' tools ' + rail.w);
     } else {
-      ok(Math.abs(bo.w - 224) <= 1, tag + ': board 224: ' + bo.w);
+      ok(Math.abs(bo.w - 190) <= 1, tag + ': board 190: ' + bo.w);
       ok(Math.abs(nav.w - 340) <= 1 && Math.abs(rail.w - 340) <= 1, tag + ': content 340: nav ' + nav.w + ' tools ' + rail.w);
       const mv = await R(pg, '#duoGame .mvcol .panel');
-      ok(mv && Math.abs(mv.w - 94) <= 1 && Math.abs(mv.h - bo.h) <= 1, tag + ': moves column 94 and as tall as the board: ' + JSON.stringify(mv));
+      ok(mv && Math.abs(mv.w - 118) <= 1 && Math.abs(mv.h - bo.h) <= 1, tag + ': moves column 118 and as tall as the board: ' + JSON.stringify(mv));
     }
-    ok(ev && Math.abs(ev.w - 12) <= 1 && ev.h === bo.h, tag + ': eval bar 12px wide, as tall as the board: ' + JSON.stringify(ev));
+    ok(ev && Math.abs(ev.w - 22) <= 1 && ev.h === bo.h, tag + ': eval bar 22px wide, as tall as the board: ' + JSON.stringify(ev));
     ok(Math.abs(nav.h - 32) <= 1, tag + ': nav height 32: ' + nav.h);
     // the cards: the side to move at the position on view is the active one, and its clock is the lit one
     const act = await pg.evaluate(() => ({ cards: [...document.querySelectorAll('.dcard.on')].length, runs: [...document.querySelectorAll('#duoGame .dstrip .clk.run')].map(e => e.getAttribute('data-c')), turn: window.__hc.duo().viewPly % 2 === 0 ? 'w' : 'b' }));
@@ -73,9 +73,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     ok(await pg.evaluate(() => !!window.__hc.duo().vr), tag + ': a tapped line opens a side line');
     ok(await pg.evaluate(() => !document.querySelector('[data-d=dundo]').disabled), tag + ': take back enabled in the side line');
     await pg.click('[data-d=dundo]'); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => { const D = window.__hc.duo(); return !!D.vr && D.game.moves.length === D.vr.ply; }), tag + ': the first take back removes the tried move (still on the side line)');
-    await pg.click('[data-d=dundo]'); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => !window.__hc.duo().vr && !document.querySelector('[data-d=dundo]').disabled === false), tag + ': the second take back returns to the game, take back disabled again');
+    ok(await pg.evaluate(() => !window.__hc.duo().vr && !document.querySelector('[data-d=dundo]').disabled === false), tag + ': one take back returns to the game, take back disabled again');
     // toggle the analysis off / on
     await pg.click('[data-d=dana]'); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelector('#dAna').hidden && !document.querySelector('#dEval').classList.contains('on')), tag + ': analysis off hides the box and the bar');
