@@ -111,7 +111,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   st = await pg.evaluate(() => { const S = window.__hc.S(); return S && S.online ? { mode: S.mode, color: S.online.color, code: S.online.code } : null; });
   ok(st && st.mode === 'online' && st.color === 1 && /^\d{4,6}$/.test(st.code), 'creating a room works ' + JSON.stringify(st));
   await goHome(pg);
-  ok(/غرفة أونلاين مفتوحة/.test(await text(pg, '#home')), 'the open room shows on home');
+  ok(/تابع من حيث توقفت/.test(await text(pg, '#contBox')) && /ماتش أونلاين/.test(await text(pg, '#contBox')), 'the open room shows in the continue box');
 
   /* daily puzzle: from the library, 8x8, the same one all day */
   await pg.click('#home [data-act=daily]'); await wait(pg, 1500);
@@ -140,7 +140,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     hc_resumes: [{ rid: 'a1', mode: 'cpu', level: 3, v: 'f', moves: ['e2e4', 'e7e5'], humanColor: 1, ts: 2 }, { rid: 'a2', mode: 'analysis', moves: ['e2e3'], ts: 1 }],
     hc_history: [{ id: 'h1', mode: 'online', result: '1-0', me: 1, ts: Date.now(), moves: ['e2e3'], names: { w: 'أنا', b: 'Sara' } }]
   });
-  ok(/ضد الكمبيوتر \| متوسط/.test(await text(pg, '#home [data-act=resumes]')), 'resume card shows the newest saved game');
+  ok(/تابع من حيث توقفت/.test(await text(pg, '#contBox')) && /ضد الكمبيوتر \| متوسط/.test(await text(pg, '#contBox')), 'the continue box shows the newest saved game');
   ok((await pg.$$('#homeGm .hrow')).length === 1 && !(await pg.$('#homeGm [data-g=del]')), 'the last online game shows, without a delete button');
   await pg.click('#home [data-act=resumes]'); await wait(pg);
   let rows = await pg.$$eval('#dlg .hrow.rsm', els => els.map(e => e.querySelector('.ht b').textContent + ' / ' + e.querySelector('.ht span').textContent.replace(/[\u2066\u2069]/g, '')));

@@ -24,7 +24,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     };
     const openList = async () => { if (!(await pg.$('#dlg[open] .hrow.rsm'))) { await pg.click('#home [data-act=resumes]'); await pg.waitForTimeout(400); } };
     const closeList = async () => { if (await pg.$('#dlg[open] .rslist')) { await pg.click('#dlg .dlgx'); await pg.waitForTimeout(300); } };
-    const rows = () => pg.evaluate(() => [...document.querySelectorAll('.hrow.rsm')].map(r => r.querySelector('.ht b').textContent + ' / ' + r.querySelector('.ht span').textContent));
+    const rows = () => pg.evaluate(() => [...document.querySelectorAll('#dlg .hrow.rsm')].map(r => r.querySelector('.ht b').textContent + ' / ' + r.querySelector('.ht span').textContent));
     // 1) leave a game: exit message + it lands in the list
     await play('f', ['e2e4', 'e7e5']);
     const msg = await leave();
@@ -40,16 +40,16 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await openList(); r = await rows(); ok(r.length === 3, theme + ': at most 3 rows: ' + r.length);
     ok(r.every(x => !/e2e4/.test(x)) && r.some(x => /1 نقلة/.test(x)), theme + ': oldest dropped, newest kept: ' + r.join('; '));
     // 3) sizes: Resume 34 high, bin 34 x 34
-    const sz = await pg.evaluate(() => { const b = document.querySelector('.hrow.rsm .mini.pri').getBoundingClientRect(), d = document.querySelector('.hrow.rsm .mini.danger').getBoundingClientRect(); return [Math.round(b.height), Math.round(d.width), Math.round(d.height)]; });
+    const sz = await pg.evaluate(() => { const b = document.querySelector('#dlg .hrow.rsm .mini.pri').getBoundingClientRect(), d = document.querySelector('#dlg .hrow.rsm .mini.danger').getBoundingClientRect(); return [Math.round(b.height), Math.round(d.width), Math.round(d.height)]; });
     ok(sz[0] === 34 && sz[1] === 34 && sz[2] === 34, theme + ': sizes ' + sz.join('x'));
-    await pg.evaluate(() => document.querySelector('.hrow.rsm').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300); await pg.screenshot({ path: '/home/claude/work/shots12/resume-' + theme + '.png' });
+    await pg.evaluate(() => document.querySelector('#dlg .hrow.rsm').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300); await pg.screenshot({ path: '/home/claude/work/shots12/resume-' + theme + '.png' });
     // 4) resume one: it leaves the list, the game opens with its moves; leaving again puts it back
-    await pg.click('.hrow.rsm .mini.pri'); await pg.waitForTimeout(800);
+    await pg.click('#dlg .hrow.rsm .mini.pri'); await pg.waitForTimeout(800);
     ok(await pg.evaluate(() => { const S = window.__hc.S(); return !!S && S.mode === 'local' && S.game.moves.length === 1; }), theme + ': the newest game opens with its move');
     await pg.click('#gBack'); await pg.waitForTimeout(400); await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(600);
     await openList(); r = await rows(); await closeList(); ok(r.length === 3, theme + ': back in the list after leaving again: ' + r.length);
     // 5) delete
-    await openList(); await pg.click('.hrow.rsm .mini.danger'); await pg.waitForTimeout(400);
+    await openList(); await pg.click('#dlg .hrow.rsm .mini.danger'); await pg.waitForTimeout(400);
     await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=del], #dlg[open] [data-v=ok], #dlg[open] [data-v=yes]'); await pg.waitForTimeout(600);
     r = await rows(); ok(r.length === 2, theme + ': after delete 2 rows left: ' + r.length);
     ok(pg.errs.length === 0, theme + ': no page errors ' + pg.errs.join('|'));
