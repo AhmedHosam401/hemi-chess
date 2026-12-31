@@ -19,13 +19,13 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   await ctx.addInitScript(([mp, th]) => { window.__HC_DB = 'http://localhost:' + mp; localStorage.setItem('hc_settings', JSON.stringify({ theme: th, lang: 'ar' })); localStorage.setItem('hc_acct', JSON.stringify({ key: 'alice', name: 'Alice', created: Date.now() - 9 * 864e5 })); }, [MP, THEME]);
   const pg = await ctx.newPage(); pg.on('pageerror', e => { console.log('ERR', String(e)); bad++; });
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForFunction(() => window.__hc && window.__hc.openProfile, null, { timeout: 15000 });
-  await pg.evaluate(() => window.__hc.openProfile('sara', 'Sara', 'friends')); await pg.waitForSelector('.pf2 .pfr', { timeout: 10000 }); await pg.waitForTimeout(500);
+  await pg.evaluate(() => window.__hc.openProfile('sara', 'Sara', 'friends')); await pg.waitForSelector('.pf2 #pfList .gm', { timeout: 10000 }); await pg.waitForTimeout(500);
 
   /* expected points from the seeded games Alice played against Sara */
   let me = 0, opp = 0;
   Object.values(ali).filter(e => e.o === 'sara').forEach(e => { if (e.r === '1/2-1/2') { me += .5; opp += .5; } else if ((e.r === '1-0') === (e.c === 1)) me++; else opp++; });
   await pg.click('#sgPfg button[data-v="us"], #sgPfg button:nth-of-type(2)'); await pg.waitForTimeout(500);
-  await pg.click('.pf2 .pfr[data-i="0"]'); await pg.waitForFunction(() => window.__hc.S() && window.__hc.S().rec, null, { timeout: 10000 });
+  await pg.click('.pf2 #pfList .gm[data-i="0"] .gnm'); await pg.waitForFunction(() => window.__hc.S() && window.__hc.S().rec, null, { timeout: 10000 });
   await pg.waitForTimeout(400);
   const rec = await pg.evaluate(() => { const r = window.__hc.S().rec; return { me: r.me, opk: r.opk, acct: r.acct, mode: r.mode }; });
   ok(rec.opk === 'sara' && rec.acct === 'alice' && rec.mode === 'online', 'the review has the opponent key: ' + JSON.stringify(rec));

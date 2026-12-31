@@ -19,7 +19,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   await ctx.addInitScript(([mp, th]) => { window.__HC_DB = 'http://localhost:' + mp; localStorage.setItem('hc_settings', JSON.stringify({ theme: th, lang: 'ar' })); localStorage.setItem('hc_acct', JSON.stringify({ key: 'alice', name: 'Alice', created: Date.now() - 9 * 864e5 })); }, [MP, THEME]);
   const pg = await ctx.newPage(); pg.on('pageerror', e => { console.log('ERR', String(e)); bad++; });
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForFunction(() => window.__hc && window.__hc.openProfile, null, { timeout: 15000 });
-  await pg.evaluate(() => window.__hc.openProfile('sara', 'Sara', 'friends')); await pg.waitForSelector('.pf2 .pfr', { timeout: 10000 }); await pg.waitForTimeout(500);
+  await pg.evaluate(() => window.__hc.openProfile('sara', 'Sara', 'friends')); await pg.waitForSelector('.pf2 #pfList .gm', { timeout: 10000 }); await pg.waitForTimeout(500);
 
   const t = s => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, s);
   ok(await t('dialog#dlg h2') === 'بروفايل اللاعب', 'title «بروفايل اللاعب»');
@@ -30,38 +30,51 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   ok(await pg.$$eval('#sgPfg button', bs => bs.map(b => b.textContent.trim()).join('|')) === 'الكل|مبارياتنا', 'the two tabs «الكل | مبارياتنا»');
   ok(await pg.evaluate(() => document.querySelector('#sgPfg button.on').textContent.trim()) === 'الكل', 'starts on «الكل»');
 
-  /* all: Sara's games, the last 5 of 12, third person */
-  let rows = await pg.$$eval('.pf2 .pfr', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-  ok(rows.length === 5, '5 rows (' + rows.length + ')');
-  ok(/^فاز 4×8 \| Blitz \| 3\+2 /.test(rows[0]) && /\+8$/.test(rows[0]), 'row 1: ' + rows[0]);
-  ok(/8×8 \| Blitz \| 3\+2/.test(rows[1]), 'row 2 is on the 8×8 board: ' + rows[1]);
-  ok((await t('.pf2 .pffoot')) === 'آخر 5 من 12 مباراة', 'footer: ' + await t('.pf2 .pffoot'));
+  const R = '.pf2 #pfList .gm';
+  const texts = () => pg.$$eval(R, rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
+  /* rating cards: four of them, the blitz one with today's number, the change over its rated games and a line */
+  await pg.waitForFunction(() => document.querySelector('.pfrc.blitz .pfsp.up'), null, { timeout: 8000 });
+  ok(await pg.$$eval('.pfrc', c => c.length) === 4, 'four rating cards');
+  const bz = await t('.pfrc.blitz'); ok(/^Blitz 12 مباراة 1400\??\s▲ 20$/.test(bz), 'blitz card: ' + bz);
+  ok(/لسه ماتلعبش/.test(await t('.pfrc.rapid')) && !!await pg.$('.pfrc.rapid .pfsp.flat'), 'an unplayed category has a flat dashed line');
+  await pg.click('#sgPfb button[data-k=f]'); await pg.waitForTimeout(300);
+  ok(await pg.$$eval('.pfrc.none', c => c.length) === 4, 'the 8×8 switch shows the other ratings');
+  await pg.click('#sgPfb button[data-k=h]'); await pg.waitForTimeout(300);
 
-  /* ours: my games against Sara, first person, last 5 of 7 */
+  /* all: Sara's games, the last 5 of 12, the same rows as the home list */
+  let rows = await texts();
+  ok(rows.length === 5, '5 rows (' + rows.length + ')');
+  ok(/Bob/.test(rows[0]) && /4×8/.test(rows[0]) && /8×8/.test(rows[1]), 'rows: ' + rows.slice(0, 2).join(' / '));
+  ok((await t('.pf2 .pffoot')) === 'آخر 5 من 12 مباراة', 'footer: ' + await t('.pf2 .pffoot'));
+  ok(!await pg.$('.pf2 #pfList [data-g=del]') && !await pg.$('.pf2 #pfList [data-g=save]'), 'no delete or save on a profile');
+
+  /* ours: my games against Sara, seen from my side, last 5 of 7 */
   await pg.click('#sgPfg button[data-k=us]'); await pg.waitForFunction(() => /بينكم/.test((document.querySelector('.pf2 .pffoot') || {}).textContent || ''), null, { timeout: 8000 });
-  rows = await pg.$$eval('.pf2 .pfr', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-  ok(rows.length === 5 && /^فزت 4×8 \| Blitz \| 3\+2 .*\+8$/.test(rows[0]) && /^خسرت 8×8 \| Rapid \| 10\+5 .*-6$/.test(rows[1]) && /^فزت 4×8 \| Bullet \| 1\+0 .*\+12$/.test(rows[2]) && /^تعادل 8×8 \| Blitz \| 3\+2 .*0$/.test(rows[3]) && /^فزت 4×8 \| Rapid \| 30\+0 .*\+5$/.test(rows[4]), 'rows like the picture: ' + rows.join(' / '));
+  rows = await texts();
+  ok(rows.length === 5 && rows.every(r => /Sara/.test(r)), 'ours: ' + rows.join(' / '));
   ok((await t('.pf2 .pffoot')) === 'آخر 5 من 7 مباراة بينكم', 'footer: ' + await t('.pf2 .pffoot'));
-  ok(await pg.evaluate(() => !document.querySelector('.pf2 .pfr[data-i="5"]')), 'a game against somebody else is not listed');
-  const pill = await pg.evaluate(() => [...document.querySelectorAll('.pf2 .pfpill')].map(e => e.className.replace('pfpill ', '')).join(','));
-  ok(pill === 'wn,ls,wn,dr,wn', 'pills: ' + pill);
-  const col = await pg.evaluate(() => [...document.querySelectorAll('.pf2 .pfd')].map(e => getComputedStyle(e).color).join('|'));
-  ok(new Set(col.split('|')).size === 3, 'rating changes in 3 colours: ' + col);
-  await pg.evaluate(() => { const d = document.querySelector('dialog'); d.scrollTop = 0; const b = d.querySelector('.dbody'); if (b) b.scrollTop = 0; document.querySelectorAll('dialog *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
+  const res = await pg.$$eval(R + ' .rsq', e => e.map(x => x.className.replace('rsq ', '')).join(','));
+  ok(res === 'win,loss,win,draw,win', 'results: ' + res);
+  await pg.evaluate(() => { document.querySelectorAll('dialog *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
   await pg.waitForTimeout(200); await pg.screenshot({ path: '/home/claude/work/shots12/profile-top-' + THEME + '.png' });
   await pg.click('.pf2 [data-pf=more]'); await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => document.querySelectorAll('.pf2 .pfr').length) === 7 && /آخر 7 من 7/.test(await t('.pf2 .pffoot')), 'show more lists all 7');
+  ok(await pg.$$eval(R, r => r.length) === 7 && /آخر 7 من 7/.test(await t('.pf2 .pffoot')), 'show more lists all 7');
   await pg.screenshot({ path: '/home/claude/work/shots12/profile-' + THEME + '.png' });
 
   /* a row opens the game */
-  await pg.click('.pf2 .pfr[data-i="0"]'); await pg.waitForFunction(() => window.__hc.S() && window.__hc.S().rec, null, { timeout: 10000 });
+  await pg.click(R + '[data-i="0"] .gnm'); await pg.waitForFunction(() => window.__hc.S() && window.__hc.S().rec, null, { timeout: 10000 });
   ok(await pg.evaluate(() => window.__hc.S().rec.moves.join(' ') === 'e2e3 e7e6'), 'the row opens the review of that game');
 
   /* my own profile: no «مبارياتنا», first person */
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForFunction(() => window.__hc && window.__hc.openProfile, null, { timeout: 15000 });
-  await pg.evaluate(() => window.__hc.openProfile('alice', 'Alice', '')); await pg.waitForSelector('.pf2 .pfr', { timeout: 10000 });
+  await pg.evaluate(() => window.__hc.openProfile('alice', 'Alice', '')); await pg.waitForSelector(R, { timeout: 10000 }); await pg.waitForSelector('#pfFr .fcard', { timeout: 10000 });
   ok(await t('dialog#dlg h2') === 'بروفايلي' && !await pg.$('#sgPfg'), 'my profile: own title and no «مبارياتنا»');
-  ok(/^فزت /.test((await pg.$$eval('.pf2 .pfr', rs => rs.map(r => r.innerText.replace(/\s+/g,' ').trim())))[0]), 'first person');
+  ok((await texts()).every(r => /Sara|Bob/.test(r)), 'my games list the opponents');
+  ok(/Sara/.test(await t('#pfFr .fcard')) && !!await pg.$('[data-pf=edit]'), 'my friends and the edit button');
+  await pg.evaluate(() => { document.querySelectorAll('dialog *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
+  await pg.screenshot({ path: '/home/claude/work/shots12/profile-mine-' + THEME + '.png' });
+  await pg.evaluate(() => document.querySelector('#pfMore').scrollIntoView({ block: 'end' })); await pg.waitForTimeout(250);
+  await pg.screenshot({ path: '/home/claude/work/shots12/profile-low-' + THEME + '.png' });
   ok(await t('.pf2 .pfs') === 'أنت' || await t('.pf2 .pfs') === null, 'the line says «أنت»: ' + await t('.pf2 .pfs'));
 
   /* the folded full stats still work */
