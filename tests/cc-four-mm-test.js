@@ -45,7 +45,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(!(await Y.evaluate(() => { const D = window.__hc.cc(); return D && D.started; })), 'the 4x8 searcher was not pulled in either');
   // the 4-player game really plays: first draw by the drawer works
   const st = []; for (const x of P) st.push(await x.evaluate(() => { const D = window.__hc.cc(); return { seat: D.seat, actor: window.__hc.ccx.actor(D), phase: D.S.phase }; }));
-  ok(st[0].phase === 'draw' && st[0].actor % 2 === 1, 'it starts with the draw by a drawer (seat ' + st[0].actor + ')');
+  ok(st[0].phase === 'draw' && st[0].actor % 2 === 0, 'it starts with the draw by the first player of the team (seat ' + st[0].actor + ')');
   const who = st.findIndex(s => s.seat === st[0].actor);
   await P[who].evaluate(() => window.__hc.ccx.human(window.__hc.cc(), '@1'));
   for (const x of P) await x.waitForFunction(() => window.__hc.cc().toks.length >= 1, null, { timeout: 10000 });

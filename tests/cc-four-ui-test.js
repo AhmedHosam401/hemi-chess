@@ -81,7 +81,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   ok(await A.evaluate(() => document.querySelectorAll('.clk').length) === 2, 'one clock per team (2 clocks)');
   ok(/4/.test(await A.evaluate(() => document.querySelector('#duoGame').innerText.slice(0, 120))), 'title says 4 players');
   const actor0 = st[0].actor, drawer = P[actor0];
-  ok(actor0 % 2 === 1, 'first actor is a drawer (seat ' + actor0 + ')');
+  ok(actor0 % 2 === 0, 'on its first turn the first player of the team draws (seat ' + actor0 + ')');
   const canCounts = []; for (const x of P) canCounts.push(await x.evaluate(() => document.querySelectorAll('.ccdw .ccdk.can').length));
   ok(canCounts[actor0] === 4 && canCounts.reduce((a, b) => a + b, 0) === 4, 'only the active drawer can tap his 4 cards: ' + canCounts);
   await A.screenshot({ path: '/home/claude/work/shots/cc4-game-alice.png' });
@@ -95,16 +95,21 @@ const names = ['alice', 'bob', 'carol', 'dave'];
   ok(await A.evaluate(() => /@/.test(window.__hc.cc().toks[0])), 'client token list has @2');
   // play on with random legal tokens by whoever is the actor
   let drawn = 1, played = 0, wrong = 0;
+  const drewBy = { 0: [], 1: [] }, samePlayed = [];
+  drewBy[actor0 >> 1].push(actor0 % 2);
   for (let it = 0; it < 400 && played < 36; it++) {
     const s0 = await D(A); if (s0.over) break;
     const who = s0.actor; if (who < 0) { await A.waitForTimeout(100); continue; }
     const before = s0.n;
     const r = await P[who].evaluate(() => { const d = window.__hc.cc(), X = window.__hc.ccx; const t = window.__hc.ccBotAny(d); if (t == null) return 'none'; X.human(d, t); return t; });
     if (r === 'none') break;
-    if (r.charAt(0) === '@') drawn++;
+    if (r.charAt(0) === '@') { drawn++; drewBy[who >> 1].push(who % 2); }
+    else { const q = drewBy[who >> 1]; if (q.length && q[q.length - 1] === who % 2) samePlayed.push(who + ':' + r); }
     for (const x of P) await x.waitForFunction(k => window.__hc.cc().toks.length > k, before, { timeout: 8000 }).catch(() => { wrong++; });
     played++;
   }
+  ok([0, 1].every(t => drewBy[t].every((v, i) => v === i % 2)), 'the two of a team take turns drawing: ' + drewBy[0].join('') + ' / ' + drewBy[1].join(''));
+  ok(!samePlayed.length, 'whoever draws does not play that card himself ' + samePlayed.slice(0, 3));
   const toksA = await A.evaluate(() => window.__hc.cc().toks.join(' '));
   const sames = []; for (const x of P) sames.push(await x.evaluate(() => window.__hc.cc().toks.join(' ')));
   ok(sames.every(t => t === toksA) && wrong === 0, 'all four clients hold the same ' + toksA.split(' ').length + ' tokens (' + drawn + ' draws)');
