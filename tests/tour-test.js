@@ -138,7 +138,7 @@ const SHOT = process.env.SHOTS || '';
   chk(JSON.stringify([rk('hisham'), rk('samy'), rk('mona')]) === before, 'a reload comes back to it and does not rate again');
 
   // a days league: record a result, the other confirms it
-  await A.click('[data-d=back]'); await A.waitForSelector('#duoMenu [data-t=new]');
+  await A.click('#hdrBack'); await A.waitForSelector('#duoMenu [data-t=new]');
   await A.waitForSelector('.tcard'); chk(/خلصت/.test(await text(A)), 'finished section in the list'); await shot(A, 't-list');
   await A.click('#duoMenu [data-t=new]');
   await A.click('#duoMenu [data-t=next]');
@@ -150,7 +150,7 @@ const SHOT = process.env.SHOTS || '';
   const code2 = (await A.textContent('#duoMenu .dcode')).trim();
   const T2 = () => db.get('halfchess/tour/' + code2);
   for (const p of [B, C]) {
-    await p.click('[data-d=back]'); await p.waitForSelector('#duoMenu [data-t=join]');
+    await p.click('#hdrBack'); await p.waitForSelector('#duoMenu [data-t=join]');
     await p.click('#duoMenu [data-t=join]'); await p.fill('#tourCode', code2); await p.click('#dlg [data-v=go]');
     await p.waitForSelector('#duoMenu .dcode');
   }
@@ -170,7 +170,7 @@ const SHOT = process.env.SHOTS || '';
   // the reminder on the Play page
   await Y.goto('http://localhost:8765/index.html'); await Y.waitForSelector('#duoMenu .ttabs', { timeout: 10000 });
   chk(true, 'a reload returns to the running tournament');
-  await Y.click('[data-d=back]'); await Y.waitForSelector('#duoMenu [data-t=new]'); await Y.click('[data-d=back]');
+  await Y.click('#hdrBack'); await Y.waitForSelector('#duoMenu [data-t=new]'); await Y.click('#hdrBack');
   await Y.click('#bnav [data-tab=play]');
   await Y.waitForSelector('#tourRemind', { timeout: 10000 });
   chk(true, 'reminder on the Play page: ' + (await Y.textContent('#tourRemind')).trim()); await shot(Y, 't-home');
@@ -179,13 +179,13 @@ const SHOT = process.env.SHOTS || '';
   // withdraw: with two left the tournament closes
   await C.waitForSelector('[data-t=quit]'); await C.click('[data-t=quit]'); await C.click('#dlg [data-v=go]');
   for (let i = 0; i < 40 && T2().state === 'run'; i++) await A.waitForTimeout(250);
-  await A.waitForSelector('#duoMenu .tst', { timeout: 10000 });
+  await A.waitForSelector('#hdrSub .tst', { timeout: 10000 });
   /* either every game now has a score (finished) or games are left that nobody can play with two players (closed) */
   const openLeft = Object.values(T2().m).some(m => m.b && !m.res && m.a !== C.key && m.b !== C.key);
   chk(T2().state === (openLeft ? 'closed' : 'done'), 'with two players left it ends: ' + T2().state); await shot(A, 't-closed');
 
   // 8 names: groups suggested, the wizard shows the semi-final choice
-  await A.click('[data-d=back]'); await A.waitForSelector('#duoMenu [data-t=new]'); await A.click('#duoMenu [data-t=new]'); await A.click('#duoMenu [data-t=next]');
+  await A.click('#hdrBack'); await A.waitForSelector('#duoMenu [data-t=new]'); await A.click('#duoMenu [data-t=new]'); await A.click('#duoMenu [data-t=next]');
   await A.click('[data-t=set][data-k=n][data-v="8"]');
   chk(/مجموعتين ثم نهائي/.test(await A.textContent('.tsug')), 'two groups suggested for 8'); await shot(A, 't-step2-8');
   await A.click('#duoMenu [data-t=next]');

@@ -47,7 +47,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
     await pg.click('#rail [data-act=rvgo]'); await pg.waitForTimeout(500);
     ok(await pg.evaluate(() => document.querySelector('#gamewrap').classList.contains('rvscr')), name + ' the review tool returns to the review screen');
     await pg.click('#rvPanel [data-act=rvana]'); await pg.waitForTimeout(500);
-    await pg.click('#gBack'); await pg.waitForTimeout(500);
+    await pg.click('#hdrBack'); await pg.waitForTimeout(500);
     ok(await pg.evaluate(() => document.querySelector('#gamewrap').classList.contains('rvscr') && !document.querySelector('#game').hidden), name + ' back from the analysis goes up to the review screen');
     await pg.context().close();
   }

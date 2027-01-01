@@ -52,7 +52,7 @@ const names = ['alice', 'bob', 'carol', 'dave'];
     ok(await P[0].evaluate(() => !!document.getElementById('qEv')), bd + ': the team bar is there');
     ok(await P[0].evaluate(() => document.querySelector('#qWrap').getAttribute('data-bd')) === bd, bd + ': board id on the wrapper');
     ok(await P[0].evaluate(() => document.documentElement.hasAttribute('data-qt') || document.body.hasAttribute('data-qt') || !!document.querySelector('[data-qt]')), bd + ': team colours switched on');
-    const title = await P[0].evaluate(() => document.querySelector('#duoGame').innerText.slice(0, 80));
+    const title = await P[0].evaluate(() => document.querySelector('#hdrTitle').innerText + ' ' + document.querySelector('#duoGame').innerText.slice(0, 80));
     ok(/التحالف|Alliance/.test(title), bd + ': title says Alliance: ' + title.replace(/\n/g, ' | '));
     ok(!/صليب|UNO/i.test(await P[0].evaluate(() => document.body.innerText)), bd + ': no forbidden words on screen');
     await P[0].screenshot({ path: '/home/claude/work/shots/tq-' + bd + '-alice.png' });

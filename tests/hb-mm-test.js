@@ -24,7 +24,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await P[0].screenshot({ path: '/home/claude/work/shots/hb-menu-390.png', fullPage: true });
   await P[0].reload(); await P[0].waitForSelector('.seg.ccbd');
   ok((await P[0].locator('.seg.ccbd button.on').getAttribute('data-v')) === 'h', 'refresh keeps the Hand & Brain page and its board');
-  await P[0].click('[data-d=back]'); await P[0].waitForSelector('[data-act=mview]');
+  await P[0].click('#hdrBack'); await P[0].waitForSelector('[data-act=mview]');
   ok(true, 'back from a directly opened page returns to the Modes tab');
   await P[0].click('[data-act=mview][data-k=board]').catch(() => { }); await P[0].click('.bcard[data-board=h] .bgame[data-g=hb]'); await P[0].waitForSelector('[data-mm=find]');
   const find = async Q => { await Q.click('[data-mm=find][data-m=duo]'); await Q.waitForSelector('[data-v=go]'); ok(await Q.locator('#sgMmN').count() === 0, 'the search dialog has no player-count choice'); await Q.click('[data-v=go]'); };

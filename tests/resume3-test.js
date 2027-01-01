@@ -17,7 +17,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
       for (const u of mv) { await pg.evaluate((u) => window.__hc.varFns.playUci(u, 'me'), u); await pg.waitForTimeout(150); }
     };
     const leave = async () => {
-      await pg.click('#gBack'); await pg.waitForTimeout(500);
+      await pg.click('#hdrBack'); await pg.waitForTimeout(500);
       const txt = await pg.evaluate(() => (document.querySelector('#dlg[open]') || {}).textContent || '');
       await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(700);
       return txt;
@@ -46,7 +46,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     // 4) resume one: it leaves the list, the game opens with its moves; leaving again puts it back
     await pg.click('#dlg .hrow.rsm .mini.pri'); await pg.waitForTimeout(800);
     ok(await pg.evaluate(() => { const S = window.__hc.S(); return !!S && S.mode === 'local' && S.game.moves.length === 1; }), theme + ': the newest game opens with its move');
-    await pg.click('#gBack'); await pg.waitForTimeout(400); await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(600);
+    await pg.click('#hdrBack'); await pg.waitForTimeout(400); await pg.click('#dlg[open] .dbtn.danger, #dlg[open] [data-v=go]'); await pg.waitForTimeout(600);
     await openList(); r = await rows(); await closeList(); ok(r.length === 3, theme + ': back in the list after leaving again: ' + r.length);
     // 5) delete
     await openList(); await pg.click('#dlg .hrow.rsm .mini.danger'); await pg.waitForTimeout(400);

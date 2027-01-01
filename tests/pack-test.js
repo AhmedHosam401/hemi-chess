@@ -73,7 +73,7 @@ const srv = http.createServer((q, r) => {
   /* delete */
   await p.click('[data-act=pk-del]'); await p.click('#dlg[open] .btn.danger'); await p.waitForTimeout(500);
   chk(await meta() === null && !(await p.$('[data-act=pk-del]')), 'deleted');
-  await p.click('#home .subback'); await p.waitForSelector('[data-act=trn-streak]');
+  await p.click('#hdrBack'); await p.waitForSelector('[data-act=trn-streak]');
   chk(!errs.length, 'errors ' + errs.join(';'));
   console.log(bad ? 'FAILED ' + bad : 'ALL OK ' + ok); await br.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.message.split('\n').slice(0, 6).join(' ')); process.exit(1); });

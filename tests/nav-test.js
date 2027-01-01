@@ -18,15 +18,16 @@ const { chromium } = require('playwright');
     await p.click('#home [data-act=' + act + ']'); chk(await htab() === key, key); chk(await on() === 'more', key + ' nav');
     chk(await p.$('#home .pagehead .subback') !== null, key + ' back button');
     if (key === 'games') await p.screenshot({ path: '../shots13/nav-games.png' });
-    await p.click('#home .subback'); chk(await htab() === 'more', key + ' back');
+    chk(await p.isVisible('#hdrBack') && !(await p.isVisible('#btnAcct')), key + ' arrow on an inner page'); await p.click('#hdrBack'); chk(await htab() === 'more', key + ' back');
     await p.click('#home [data-act=' + act + ']'); await p.goBack(); await p.waitForTimeout(150); chk(await htab() === 'more', key + ' system back ' + await htab());
   }
   await p.goBack(); await p.waitForTimeout(150); chk(await htab() === 'play', 'system back to home ' + await htab());
   await p.click('[data-tab=pz]'); chk(await htab() === 'pz', 'pz'); await p.screenshot({ path: '../shots13/nav-pz.png' });
+  chk(!(await p.isVisible('#hdrBack')) && await p.isVisible('#hsize') && await p.isVisible('#btnAcct') && (await p.$eval('#hsize', e => e.getBoundingClientRect().left > 200)), 'puzzles: no arrow, board button on the right, account picture on the left');
   chk((await p.$('[data-act=pzhalf], [data-act=puzzles]')) === null && !!(await p.$('[data-act=trn-streak]')), 'no built-in puzzle list');
   await p.click('[data-tab=learn]'); chk(await htab() === 'learn', 'learn'); await p.screenshot({ path: '../shots13/nav-learn.png' });
   await p.reload(); await p.waitForSelector('#bnav .bt'); chk(await htab() === 'learn', 'reload keeps tab');
-  await p.click('#btnAcct'); chk(await htab() === 'me', 'acct circle');
+  chk(!(await p.isVisible('#hdrBack')) && await p.isVisible('#btnAcct') && await p.textContent('#hdrName') === 'تعلم', 'a main tab: name in the header, no arrow, account picture stays'); await p.click('#btnAcct'); chk(await htab() === 'me', 'acct circle');
   await p.click('[data-tab=more]'); await p.click('#home [data-act=anamenu]'); chk(await p.$('#dlg[open]') !== null, 'analysis menu');
   chk(!errs.length, 'errors ' + errs.join(';'));
   console.log(bad ? 'FAILED ' + bad : 'ALL OK ' + ok); await b.close(); process.exit(bad ? 1 : 0);

@@ -6,5 +6,5 @@ const { chromium } = require('playwright'); const mock = require('./mock-rtdb.js
  await pg.waitForSelector('.vcard'); console.log('cards', await pg.$$eval('.vcard', e => e.map(x => x.getAttribute('data-d') + ':' + x.querySelector('b').innerText).join(' | ')));
  await pg.screenshot({ path: '/home/claude/work/shots/duo-choice-390.png', fullPage: true });
  await pg.click('.vcard[data-d=hb]'); await pg.waitForSelector('.seg.ccbd'); console.log('hb page title', await pg.locator('.dtitle b').innerText());
- await pg.click('[data-d=back]'); await pg.waitForSelector('.vcard'); console.log('back -> choice', await pg.$$eval('.vcard', e => e.length));
+ await pg.click('#hdrBack'); await pg.waitForSelector('.vcard'); console.log('back -> choice', await pg.$$eval('.vcard', e => e.length));
  console.log('errs', errs); await br.close(); db.close(); })();

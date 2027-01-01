@@ -107,15 +107,15 @@ const SHOT = process.env.SHOTS || '';
   await B.click('[data-race=join]'); await B.fill('#raceCode', c3); await B.click('#dlg [data-v=go]'); await B.waitForSelector('#duoRoom .dcode');
   await A.waitForSelector('[data-race=start]:not([disabled])'); await A.click('[data-race=start]');
   await ready(A); await ready(B);
-  await B.click('#gBack'); await B.click('#dlg [data-v=go]'); await B.waitForSelector('[data-race=create]');
+  await B.click('#hdrBack'); await B.click('#dlg [data-v=go]'); await B.waitForSelector('[data-race=create]');
   await A.waitForFunction(() => document.querySelectorAll('#raceBox .racestrip').length === 1, null, { timeout: 8000 });
   chk(db.get('halfchess/race/' + c3).out[1] === true, 'the one who left is taken out of the strips');
   // closing the waiting room
-  await A.click('#gBack'); await A.click('#dlg [data-v=go]'); await A.waitForSelector('[data-race=create]');
+  await A.click('#hdrBack'); await A.click('#dlg [data-v=go]'); await A.waitForSelector('[data-race=create]');
   await A.click('[data-race=create]'); await A.waitForSelector('#duoRoom .dcode');
   const c4 = (await A.textContent('#duoRoom .dcode')).trim();
   await B.click('[data-race=join]'); await B.fill('#raceCode', c4); await B.click('#dlg [data-v=go]'); await B.waitForSelector('#duoRoom .dcode');
-  await A.click('#duoRoom [data-d=back]'); await B.waitForSelector('[data-race=create]', { timeout: 8000 });
+  await A.click('#hdrBack'); await B.waitForSelector('[data-race=create]', { timeout: 8000 });
   chk(db.get('halfchess/race/' + c4 + '/host') === null, 'closing the room sends the others back');
   chk(errs.length === 0, 'no page errors ' + errs.slice(0, 4).join(' | '));
   await br.close(); db.close(); srv.close();

@@ -31,7 +31,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   const text = (pg, q) => pg.evaluate((q) => (document.querySelector(q) || {}).textContent || '', q);
   const goHome = async (pg) => {
     await pg.evaluate(() => { const d = document.querySelector('#dlg'); if (d.open) d.close(); });
-    await pg.click('#gBack'); await wait(pg, 500);
+    await pg.click('#hdrBack'); await wait(pg, 500);
     const b = await pg.$('#dlg[open] [data-v=go]'); if (b) { await b.click(); await wait(pg, 600); }
   };
 

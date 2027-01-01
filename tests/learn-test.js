@@ -129,7 +129,7 @@ const { chromium } = require('playwright');
   chk(await playCards(false) >= 1, 'mistake cards');
   await p.click('#rail [data-act=lrn-again]'); await p.waitForTimeout(1200);
   line = await lesson(); chk(line.li === 1 && line.stage === 'drill', 'line replayed');
-  await p.click('#gBack'); await p.waitForTimeout(300);
+  await p.click('#hdrBack'); await p.waitForTimeout(300);
   if (await p.$('#dlg[open]')) await p.click('#dlg .btn.danger');
   chk(await htab() === 'opf', 'home returns to family ' + await htab());
   await p.waitForSelector('#lrnBox .lrncard');
@@ -143,7 +143,7 @@ const { chromium } = require('playwright');
   /* after the waiting time the line is due: today's workout */
   chk(await p.$('#lrnBox [data-act=lrn-due]') !== null, 'unfinished line is due');
   await S(() => { const a = JSON.parse(localStorage.getItem('hc_opln')); Object.values(a).forEach(f => Object.values(f).forEach(r => r.t -= 3600e3)); localStorage.setItem('hc_opln', JSON.stringify(a)); const q = JSON.parse(localStorage.getItem('hc_oppos')); const k = Object.keys(q)[0]; q[k].s = 1; localStorage.setItem('hc_oppos', JSON.stringify(q)); });
-  await p.click('#home .subback'); await p.waitForSelector('#lrnDaily .opdaily');
+  await p.click('#hdrBack'); await p.waitForSelector('#lrnDaily .opdaily');
   chk(await p.$('#lrnDaily [data-act=lrn-daily]') !== null, 'workout offered');
   await p.click('#home [data-act=lrn-side][data-k=b]'); await p.waitForTimeout(200);
   chk(await p.$('#lrnBox .opcard[data-k="Sicilian Defense"]') !== null && (await p.$eval('#lrnBox', e => e.innerText)).includes('بتتعلمها'), 'started openings listed first');
@@ -170,7 +170,7 @@ const { chromium } = require('playwright');
   chk((await p.$eval('#opline', e => e.innerText)).includes("Anderssen"), 'name on analysis board');
 
   /* traps */
-  await p.click('#gBack'); await p.waitForTimeout(200);
+  await p.click('#hdrBack'); await p.waitForTimeout(200);
   if (await p.$('#dlg[open]')) await p.click('#dlg .btn.danger');
   await p.click('[data-tab=learn]'); await p.click('#home [data-act=go-tr]'); await p.waitForSelector('#lrnBox .lrow');
   chk(await p.$$eval('#lrnBox .lrow', x => x.length) === 120, '120 traps');
@@ -183,7 +183,7 @@ const { chromium } = require('playwright');
   }).filter(Boolean)));
   chk(all.length === 0, 'all traps replay ' + all.slice(0, 5).join(' | '));
   await p.reload(); await p.waitForSelector('#bnav .bt'); await p.waitForTimeout(300);
-  if (await p.$eval('#game', e => !e.hidden)) { await p.click('#gBack'); if (await p.$('#dlg[open]')) await p.click('#dlg .btn.danger'); }
+  if (await p.$eval('#game', e => !e.hidden)) { await p.click('#hdrBack'); if (await p.$('#dlg[open]')) await p.click('#dlg .btn.danger'); }
   await p.click('[data-tab=learn]'); await p.click('#home [data-act=go-tr]'); await p.waitForSelector('#lrnBox .lrow');
   await p.fill('.lrnq', 'scholar'); await p.click('#lrnBox [data-act=lrn-tr]'); await p.waitForSelector('.lrnbn'); await p.waitForTimeout(300);
   chk((await banner()).includes('0/7'), 'view start ' + await banner());
@@ -214,7 +214,7 @@ const { chromium } = require('playwright');
   chk((await banner()).includes('صح'), 'solved ' + await banner());
   await p.click('#rail [data-act=lrn-tnext]'); await p.waitForTimeout(600);
   chk(await S(() => window.__hc.S().pz.lrn.k) === 1, 'next trap');
-  await p.click('#gBack'); await p.waitForTimeout(300); chk(await htab() === 'tr', 'home returns to traps');
+  await p.click('#hdrBack'); await p.waitForTimeout(300); chk(await htab() === 'tr', 'home returns to traps');
   await p.click('#lrnBox .lrow[data-k="0"]').catch(() => {});
 
   chk(!errs.length, 'errors ' + errs.join(';'));

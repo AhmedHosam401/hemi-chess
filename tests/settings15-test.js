@@ -22,7 +22,7 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
   ok((await st()).name === 'Sami', 'the name is saved');
   await pg.reload(); await pg.waitForFunction(() => window.__hc && window.__hc.varFns); await wait();
   ok(!!(await pg.$('#home #setPage')) && (await pg.inputValue('#stName')) === 'Sami', 'still on the page with the values after a reload');
-  await pg.click('#home .subback'); await wait();
+  await pg.click('#hdrBack'); await wait();
   ok(!!(await pg.$('#home [data-act=settings]')) && !(await pg.$('#setPage')), 'back returns to «المزيد»');
   await pg.click('#home [data-act=settings]'); await wait();
   await pg.click('#sgLang [data-k=en]'); await wait();

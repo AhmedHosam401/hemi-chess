@@ -88,9 +88,9 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.click('#dReview [data-d=drvana]'); await pg.waitForTimeout(600);
     ok(await pg.evaluate(() => !!document.querySelector('#duoWrap.ana12') && window.__hc.duo().viewPly === 0), tag + ': the button leads to the analysis, at the start of the game');
     // back arrow: analysis -> review -> the game
-    await pg.click('#duoGame [data-d=back]'); await pg.waitForTimeout(400);
+    await pg.click('#hdrBack'); await pg.waitForTimeout(400);
     ok(await pg.evaluate(() => !document.querySelector('#duoWrap.ana12') && !!document.querySelector('#duoWrap.rvscr') && !!window.__hc.duo()), tag + ': back from the analysis goes up to the review screen');
-    await pg.click('#duoGame [data-d=back]'); await pg.waitForTimeout(400);
+    await pg.click('#hdrBack'); await pg.waitForTimeout(400);
     ok(await pg.evaluate(() => !document.querySelector('#duoWrap.rvscr') && !!window.__hc.duo()), tag + ': back from the review stays in the game');
     ok(await pg.evaluate(() => document.querySelector('#duoGame .dtitle b').textContent.trim() !== 'التحليل' && !!document.querySelector('#dBanners .bn.over')), tag + ': the result banner is back');
     ok(pg.errs.length === 0, tag + ': no page errors' + (pg.errs.length ? ' ' + pg.errs.slice(0, 2).join(' | ') : ''));

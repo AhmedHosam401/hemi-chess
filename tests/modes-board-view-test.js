@@ -42,15 +42,15 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
     await pg.click('.bcard[data-board=' + bd + '] .bgame[data-g=' + g + ']');
     await pg.waitForSelector('#duo:not([hidden])');
     await pg.waitForTimeout(150);
-    const txt = await pg.locator('#duoMenu').innerText();
+    const txt = (await pg.locator('#hdrTitle').innerText()) + ' ' + (await pg.locator('#duoMenu').innerText());
     ok(txt.replace(/[⁦⁩]/g, '').indexOf(word) >= 0, g + '/' + bd + ' opens its own page (' + word + ')');
     ok(await pg.locator('#duoMenu .vcard').count() === 0, g + '/' + bd + ' skips the board choice');
     if (g === 'duo' || g === 'alli' || g === 'quad') {
       // refresh on the page keeps it and keeps "back = Modes tab"
       await pg.reload(); await pg.waitForSelector('#duo:not([hidden])'); await pg.waitForTimeout(150);
-      ok((await pg.locator('#duoMenu').innerText()).replace(/[⁦⁩]/g, '').indexOf(word) >= 0, g + '/' + bd + ' survives a refresh');
+      ok(((await pg.locator('#hdrTitle').innerText()) + ' ' + (await pg.locator('#duoMenu').innerText())).replace(/[⁦⁩]/g, '').indexOf(word) >= 0, g + '/' + bd + ' survives a refresh');
     }
-    await pg.click('[data-d=back]');
+    await pg.click('#hdrBack');
     await pg.waitForSelector('#home:not([hidden])');
     ok(await pg.locator('#home[data-htab=modes] .bcard').count() === 5, g + '/' + bd + ': back lands on the Modes tab, by board');
   }
@@ -59,23 +59,23 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   ok(await pg.locator('.mrow[data-act=duo]').count() === 1, 'switch back to by mode');
   await pg.click('.mrow[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
   await pg.click('#duoMenu .vcard[data-v=f]'); await pg.waitForTimeout(150);
-  await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
+  await pg.click('#hdrBack'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-d=var]').count() === 2, 'by-mode path: back from the Duo menu goes to the board choice');
-  await pg.click('[data-d=back]'); await pg.waitForSelector('#home:not([hidden])');
+  await pg.click('#hdrBack'); await pg.waitForSelector('#home:not([hidden])');
   ok(await pg.locator('.mrow[data-act=duo]').count() === 1, 'by-mode path: back again lands on the by-mode tab');
   await pg.click('.mrow[data-act=quad]'); await pg.waitForSelector('#duoMenu .vcard[data-q=board]');
   await pg.click('#duoMenu .vcard[data-b=c4]'); await pg.waitForTimeout(150);
-  await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
+  await pg.click('#hdrBack'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-q=board]').count() === 3, 'by-mode path: back from a Quad board goes to the board choice');
   // 6. a by-board visit does not leak into the by-mode path
-  await pg.click('[data-d=back]'); await pg.waitForSelector('#home:not([hidden])');
+  await pg.click('#hdrBack'); await pg.waitForSelector('#home:not([hidden])');
   await pg.click('[data-act=mview][data-k=board]');
   await pg.click('.bcard[data-board=f] .bgame[data-g=duo]'); await pg.waitForSelector('#duo:not([hidden])');
-  await pg.click('[data-d=back]'); await pg.waitForSelector('#home:not([hidden])');
+  await pg.click('#hdrBack'); await pg.waitForSelector('#home:not([hidden])');
   await pg.click('[data-act=mview][data-k=mode]');
   await pg.click('.mrow[data-act=duo]'); await pg.waitForSelector('#duoMenu .vcard');
   await pg.click('#duoMenu .vcard[data-v=h]'); await pg.waitForTimeout(150);
-  await pg.click('[data-d=back]'); await pg.waitForTimeout(150);
+  await pg.click('#hdrBack'); await pg.waitForTimeout(150);
   ok(await pg.locator('#duoMenu .vcard[data-d=var]').count() === 2, 'after a by-board visit, the by-mode path still goes through the board choice');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await br.close();

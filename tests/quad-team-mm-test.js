@@ -25,7 +25,7 @@ function ok(c, m) { if (!c) { fails++; console.log('FAIL', m); } else console.lo
   await P[0].screenshot({ path: '/home/claude/work/shots/tq-menu-390.png', fullPage: true });
   await P[0].reload(); await P[0].waitForSelector('.brow');
   ok((await P[0].locator('.brow').getAttribute('data-b')) === 'tx', 'refresh keeps the Alliance page and its board');
-  await P[0].click('[data-d=back]'); await P[0].waitForSelector('[data-act=mview]');
+  await P[0].click('#hdrBack'); await P[0].waitForSelector('[data-act=mview]');
   ok(true, 'back from a directly opened page returns to the Modes tab');
   await P[0].click('[data-act=mview][data-k=board]').catch(() => { }); await P[0].click('.bcard[data-board=x] .bgame[data-g=alli]'); await P[0].waitForSelector('[data-mm=find]');
   const find = async Q => { await Q.click('[data-mm=find][data-m=quad]'); await Q.waitForSelector('[data-v=go]'); await Q.click('[data-v=go]'); };

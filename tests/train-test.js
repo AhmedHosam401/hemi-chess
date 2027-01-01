@@ -67,7 +67,7 @@ const sqOf = n => (+n[1] - 1) * 8 + 'abcdefgh'.indexOf(n[0]);
   await p.waitForSelector('.coend', { timeout: 36000 });
   let co = await ls('hc_coord'); chk(co.best.name === 1 && co.log[0].ok === 1 && co.black, 'session saved ' + JSON.stringify(co));
   await p.click('.coend [data-act=co-quit]'); chk((await p.textContent('#coBox')).includes('أفضل نتيجة'), 'best shown');
-  await p.click('#home .subback'); await p.waitForSelector('[data-act=trn-streak]');
+  await p.click('#hdrBack'); await p.waitForSelector('[data-act=trn-streak]');
 
   /* rating and mistakes */
   await openFork(1);
