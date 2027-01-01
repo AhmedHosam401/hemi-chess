@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   const htab = () => p.$eval('#home', e => e.dataset.htab);
   await p.screenshot({ path: '../shots13/nav-home.png' });
   await p.click('[data-tab=more]'); chk(await htab() === 'more', 'more');
-  chk(await p.$$eval('#home .lrow', x => x.map(e => e.dataset.act).join(',')) === 'settings,go-me,go-friends,go-games,anamenu,credits', 'rows');
+  chk(await p.$$eval('#home .lrow', x => x.map(e => e.dataset.act).join(',')) === 'settings,go-me,go-friends,go-games,credits,anamenu', 'rows');
   await p.screenshot({ path: '../shots13/nav-more.png' });
   for (const [act, key] of [['go-me', 'me'], ['go-friends', 'friends'], ['go-games', 'games']]) {
     await p.click('#home [data-act=' + act + ']'); chk(await htab() === key, key); chk(await on() === 'more', key + ' nav');

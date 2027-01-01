@@ -16,8 +16,8 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c)
     await pg.click('#bnav [data-tab=more]'); await pg.waitForTimeout(300);
     if (signed) ok(await has('#home .plcard .pav img'), 'in: picture on the «المزيد» card');
     await pg.screenshot({ path: '/home/claude/work/shots15/more-' + tag + '.png' });
-    await pg.click('#home [data-act=go-me]'); await pg.waitForTimeout(300);
-    if (signed) ok(await has('#home .acardw .mi.av img.avimg'), 'in: picture on the account page');
+    await pg.click('#home [data-act=go-me]'); await pg.waitForTimeout(900);
+    if (signed) ok(await has('#home #mePf img.pfimg'), 'in: picture on the account page');
     await pg.click('#bnav [data-tab=play]'); await pg.waitForTimeout(300);
     await pg.screenshot({ path: '/home/claude/work/shots15/home-' + tag + '.png' });
     await pg.evaluate(() => window.__hc.varFns.openReview({ id: 5, ts: Date.now(), mode: 'cpu', level: 3, names: { w: 'Ahmed', b: 'Computer' }, me: 1, moves: ['e2e4', 'e7e5'], result: '*', reason: 'none', tc: null, review: null }));
