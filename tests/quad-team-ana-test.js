@@ -24,6 +24,7 @@ const NOISE = /ERR_TUNNEL|ERR_NAME|ERR_INTERNET|ERR_CONNECTION|Failed to load re
     await pg.click('.bcard[data-board=' + board + '] .bgame[data-g=alli]'); await pg.waitForSelector('[data-q=qa-ana]');
     await pg.click('[data-q=qa-ana]');
     await pg.waitForFunction(() => { const D = window.__hc.qx.D(); return D && D.ana && document.getElementById('qBoard'); }, null, { timeout: 20000 });
+    ok((await pg.textContent('#hdrName')) !== 'مشاهدة' && !/Watching/.test(await pg.textContent('#hdrName')), 'the analysis board is not called watching in the header');
     ok(await pg.evaluate(b => window.__hc.qx.D().bd === b, bd), bd + ': analysis opens on the team board');
     ok(await pg.evaluate(() => !!document.getElementById('qEv')), bd + ': team bar present in the analysis');
     // play 12 moves for all four armies, always the first legal move of a random pick
